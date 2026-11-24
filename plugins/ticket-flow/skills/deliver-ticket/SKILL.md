@@ -146,8 +146,12 @@ call goes through.
 
 - Scope: this ticket only, the files it names first. A need outside it becomes a
   « ticket révélé » (title + one line), not code.
-- Follow the CLAUDE.md's code rules (language, security patterns, style of the
-  surrounding code).
+- Follow the CLAUDE.md's code rules (its `### Code` block, language, security
+  patterns, style of the surrounding code).
+- No duplication: before writing something, look for an existing component,
+  function or style that already does it and reuse it. "Like X" means reuse X
+  (extract a shared piece if needed), never a copy. Improve a working
+  component rather than rewriting it. Any sub-agent brief states this rule.
 - Never bend the code to make a box tickable: no weakened, skipped or deleted
   assertion, no loosened threshold, no API route, flag or test hook added only
   so a test can observe something, unless the ticket asks for it. When a box

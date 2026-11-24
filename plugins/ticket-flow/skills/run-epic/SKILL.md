@@ -861,6 +861,10 @@ ticket-flow:deliver-ticket> en mode agent : ce prompt prime là où il en dit pl
 
 Périmètre : ce ticket seulement. Fichiers attendus : <liste>. Un besoin hors
 périmètre devient une ligne « ticket révélé » dans ton rapport, pas du code.
+Pas de duplication : avant d'écrire, cherche un composant, une fonction ou un
+style existant qui le fait déjà et réutilise-le. « Comme X » veut dire réutiliser
+X (extraire une pièce partagée si besoin), jamais le copier. Améliore ce qui
+marche plutôt que le réécrire. Plus les autres règles du bloc « Code » du CLAUDE.md.
 En parallèle de toi : <t<M> sur <fichiers>>. Ne touche pas à leurs fichiers.
 
 Base de la PR : `base=<cible de fusion que tu tiens (§0) pour ce ticket>`,

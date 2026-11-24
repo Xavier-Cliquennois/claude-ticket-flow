@@ -108,6 +108,11 @@ only what you could not infer:
   - If the project deploys from GitHub Actions, and Doppler is chosen, ask whether
     to move the workflow to Doppler too (section 3b). If Doppler is declined, never
     touch the workflows' secrets.
+- Code rules: the `### Code` block always carries the no-duplication rule
+  (template below). Ask whether the project has other code rules agents must
+  follow (language of code and comments, commit convention, a framework
+  pattern), and propose the ones the code and history already show. Never
+  duplicate a rule an existing CLAUDE.md section already states: point to it.
 - Domain labels specific to this project, if the user wants some.
 
 ## 3. Create what was approved
@@ -221,7 +226,7 @@ section is older. Upgrading a section brings it to that number.
 
 ```markdown
 ## Workflow
-<!-- ticket-flow workflow: 7 -->
+<!-- ticket-flow workflow: 8 -->
 
 ### Tickets
 - Suivi : <GitHub issues de owner/repo | Linear, équipe X, projet Y>.
@@ -247,6 +252,10 @@ section is older. Upgrading a section brings it to that number.
 - Revue : l'agent `reviewer` (un seul passage, mode `security`) passe avant la fusion quand le ticket porte `sécurité` ou que le diff touche une zone sensible (<zones du projet, ex. auth, données utilisateur, entrées non fiables, secrets, SQL, shell, rendu HTML, dépendances, CI et déploiement>). Un diff de doc, de commentaires, de tests ou de style seul ne passe par aucune revue. Un constat HIGH/MEDIUM bloque la fusion, un constat hors périmètre devient un ticket `sécurité`, un LOW ou une réserve ne se corrige pas avant la fusion (commentaire sur le ticket). Un ticket `challenger` ajoute le mode `challenge` au même passage : un BLOQUANT bloque la fusion. Une re-revue n'a lieu qu'après un constat de sécurité MEDIUM ou plus corrigé, et deux tours au plus.
 - Fusion : <PR vers X, merge commit | merge local --no-ff>. <règles de branche protégée>
 - Clôture : cocher les cases « Fini quand » au fil de l'eau, commenter ce qui a été vérifié, fermer soi-même quand tout est coché (`Closes #N` ne ferme rien si la fusion ne vise pas la branche par défaut). S'il ne reste qu'une vérification à la main : « à valider ». S'il reste du code : ticket de suite, jamais un ticket laissé ouvert. Ouvrir les tickets révélés.
+
+### Code
+- Pas de duplication, autant que possible. Avant d'écrire quelque chose, chercher un composant, une fonction ou un style existant qui le fait déjà, et le réutiliser. Si on demande « comme X », réutiliser X (en extrayant un composant partagé si besoin) au lieu de le copier. Améliorer un composant existant qui marche plutôt que le recréer de zéro. Tout brief de sous-agent rappelle cette règle explicitement.
+- <autres règles de code du projet : langue du code et des commentaires, convention de commit, motif propre au framework | rien>
 
 ### Petits changements
 - Un changement demandé par l'utilisateur, d'une ou deux lignes (une valeur, un réglage, une faute, une phrase de doc), sans comportement nouveau ni zone sensible (auth, données utilisateur, secrets, SQL, shell, rendu HTML), ne passe pas par un ticket. La session le fait elle-même, orchestrateur compris : branche courte, commandes de vérification, commit dont le message dit pourquoi, fusion selon le flux ci-dessus. Pas de revue de sécurité hors zone sensible.

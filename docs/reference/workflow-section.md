@@ -3,10 +3,10 @@
 The per-project settings every ticket-flow skill reads, field by field, with
 examples.
 
-> Up to date as of 2026-11-15 (ticket-flow 0.16.0).
+> Up to date as of 2026-11-24 (ticket-flow 0.17.0).
 
 `setup-project` writes this section; you can also edit it by hand. Its first
-line under the heading is a template marker, `<!-- ticket-flow workflow: 7 -->`:
+line under the heading is a template marker, `<!-- ticket-flow workflow: 8 -->`:
 the update band offers to run `setup-project` when a project's marker is
 missing or lower than the plugin's (see
 [skills.md](skills.md#update-band)). The number only moves when the template
@@ -30,6 +30,7 @@ language. Fields that do not apply are left out, never left as placeholders.
 | Exclusive resources (never two at once) | deliver-ticket, run-epic | none |
 | The user's own ports and processes agents must never touch or stop (`setup-project` asks, « none » is a valid answer) | deliver-ticket, run-epic | none protected; agents still stop only processes they started |
 | Small changes: what may skip the ticket (one or two lines asked by the user, no new behaviour, no sensitive area; done by the session itself, orchestrator included, with verify, a commit saying why and the usual merge flow) | deliver-ticket, run-epic | that same rule |
+| Code rules: always the no-duplication rule (reuse an existing component, function or style before writing one, reuse X when asked for "like X", improve rather than rewrite, restate it in every sub-agent brief), plus the project's own (language, commit convention, framework pattern) | deliver-ticket, run-epic (agent prompt) | the no-duplication rule |
 | Project delivery skill, if any | deliver-ticket (defers to it), run-epic | `deliver-ticket` |
 | Docs location and rule | project-docs | `docs/`, same-commit rule |
 
@@ -85,6 +86,14 @@ This block exists only when the project chose mise and/or Doppler.
   does not target the default branch); only a human check left → to validate;
   code left → a follow-up ticket, never a ticket left open; open revealed
   tickets.
+
+### Code
+- No duplication, whenever possible: before writing something, look for an
+  existing component, function or style that does it and reuse it. "Like X"
+  means reuse X (extract a shared component if needed), not a copy. Improve a
+  working component rather than rewrite it. Every sub-agent brief states this
+  rule.
+- Code and comments in English, commits in Conventional Commits.
 
 ### Small changes
 - A change I ask for, one or two lines, with no new behaviour and no
