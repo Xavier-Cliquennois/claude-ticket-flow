@@ -3,7 +3,7 @@
 What each piece of the `ticket-flow` plugin does, when it triggers, and what it
 produces.
 
-> Up to date as of 2026-11-24 (ticket-flow 0.17.0).
+> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
 
 Skills trigger two ways: by their slash command (`/ticket-flow:<name>`) or when
 Claude recognises the request from the skill's description (the trigger
@@ -74,7 +74,8 @@ not found (the message lists the options), 3 GitHub API failure.
 ## write-ticket
 
 **Triggers**: "create a ticket", "open an issue", "make an epic", "split
-this", tickets revealed during a delivery.
+this", the triage of what a delivery revealed
+([the triage gate](tickets-and-labels.md#tickets-born-from-a-delivery)).
 
 1. **Understand**: reads the code involved, searches existing tickets (no
    duplicates), names the files likely touched. If it cannot name them, the
@@ -126,12 +127,12 @@ delivery skill, that one is followed instead.
 | 0. Frame | reads `## Workflow`, the ticket with its comments, blockers, an existing worktree to resume |
 | 1. Gate | « done when », model and effort labels, size gate; too big → proposes a split and does not start |
 | 2. Start | board → in progress (`move-card` from the CLAUDE.md, `gh project` fallback), worktree per convention, exclusive resources one at a time |
-| 3. Build | ticket scope only; out-of-scope needs become revealed tickets; long commands in the background with their output visible (`tee` with `pipefail`, unbuffered Python); processes: stops only those it started, by recorded PID, never `pkill -f` / `killall`; test servers get their own port and data directory; the user's ports listed in `CLAUDE.md` are never touched; never weakens an assertion or adds an API route, flag or test hook just to make a box tickable: it stops on that box and says so |
+| 3. Build | ticket scope only; out-of-scope needs are listed as candidates, except a small defect fixed in place in a file the ticket already changes (about 20 lines, no new behaviour, own `fix` commit with a test, before the review); long commands in the background with their output visible (`tee` with `pipefail`, unbuffered Python); processes: stops only those it started, by recorded PID, never `pkill -f` / `killall`; test servers get their own port and data directory; the user's ports listed in `CLAUDE.md` are never touched; never weakens an assertion or adds an API route, flag or test hook just to make a box tickable: it stops on that box and says so |
 | 4. Verify | verify commands; long suite run once, on the final state after the last rebase (rerun only if the branch moved on covered code; a flaky test alone is rerun alone and named); browser protocol, one proof per « done when » box |
 | 5. Docs, commit | `project-docs` same-commit rule, commit convention |
 | 6. Review | review gate on the real diff, one `reviewer` run: security mode if `sécurité` or a sensitive area is touched, challenge mode on a `challenger` ticket, none on a docs/tests-only diff; BLOCKING fixed, a re-review only after a MEDIUM-or-higher security fix, two rounds at most |
 | 7. Merge | on your « go » (or straight on if you asked end to end), per the merge flow |
-| 8. Close | ticks proven boxes, comments, then: all ticked → closes it itself (no auto-close outside the default branch); only a manual check left → stays open in « to validate », the checks listed in a comment (the only reason a merged ticket stays open); code or tests left → each point listed (what, why not now, what it would take), the rest moves to a follow-up ticket and the ticket is closed (direct mode: it does both; agent mode: it leaves the ticket open and the orchestrator does both); a security box left is said before the merge; creates revealed tickets |
+| 8. Close | ticks proven boxes, comments, then: all ticked → closes it itself (no auto-close outside the default branch); only a manual check left → stays open in « to validate », the checks listed in a comment (the only reason a merged ticket stays open); code or tests left → each point listed (what, why not now, what it would take), the rest moves to a follow-up ticket and the ticket is closed (direct mode: it does both; agent mode: it leaves the ticket open and the orchestrator does both); a security box left is said before the merge; passes revealed needs and out-of-scope findings through [the triage gate](tickets-and-labels.md#tickets-born-from-a-delivery) |
 
 Two modes: **direct** (in your session, all steps) and **agent** (a `run-epic`
 ticket agent: it stops at step 6 with READY TO MERGE, the orchestrator runs the
@@ -267,8 +268,8 @@ Key behaviours:
   docs, comments or tests), and agents make no commit after the
   review except the rebase (a rebase conflict means BLOQUÉ);
 - review rounds are kept few: only a BLOQUANT or a MEDIUM-or-higher finding
-  sends a ticket back to its agent (LOW findings and réserves go to the merge
-  comment and to you), only the reviewer whose finding was fixed runs again,
+  sends a ticket back to its agent (LOW findings and réserves go to the « à
+  trier » list), only the reviewer whose finding was fixed runs again,
   two rounds at most (then the ticket is parked), and a fix mechanism a
   finding proposes is checked with the reviewer before it is ordered;
 - an agent that ends on an API or network error is resumed, not relaunched:
@@ -288,6 +289,12 @@ Key behaviours:
   `t<N>b`, is handled as BLOCKED;
 - never calls a blocking question while agents run;
 - review gate on each diff: one `reviewer` run per ticket (`rev-<N>`): security mode when `sécurité` or a sensitive area, challenge mode on tickets labelled `challenger`, none on a docs/tests-only diff; merges serialized; review rounds kept few (see below);
+- **few new tickets**: revealed needs and review findings go through
+  [the triage gate](tickets-and-labels.md#tickets-born-from-a-delivery); only
+  follow-ups, a confirmed HIGH security finding and a named blocker are
+  created on its own, the rest is a list you pick from at the end. The stage
+  line and the closing summary count planned, added, outside and to-triage
+  tickets;
 - board kept true; the epic's « Vagues » section shows where each wave and
   ticket stands: a « Statut » column per wave in the table (empty until a
   ticket is launched, 🟡 once one is, 🧪 when all are delivered but a human
@@ -295,7 +302,7 @@ Key behaviours:
   blocked; out-of-scope tickets do not hold a wave open) and on each Mermaid
   node the ticket's emoji plus a `classDef` colour (`#42 🟡`: 🟡 in
   progress, 🧪 merged and waiting for a human check, ✅ closed, ⛔ parked or
-  blocked); follow-up and revealed tickets join them live. States come from
+  blocked); follow-ups and blockers join them live. States come from
   one paginated read of the sub-issues, and the ✅ count never exceeds
   GitHub's. At each launch, merge or set-aside the orchestrator re-reads the
   body just before writing and replaces only that section, rebuilt from its
@@ -369,7 +376,8 @@ Checks: command -> result
 Browser: Chrome | Playwright | NOT DONE (reason)
 Docs: updated (files) | none concerned
 Next: closed | to validate (what to check, how, who) | left: per point, the box, what, why not now, what it would take
-Revealed tickets: title + one line each
+Revealed tickets: one per line: what, files, the epic box or ticket it blocks, or "blocks nothing"
+Fixed in place: none | one per line: commit, file, the defect, its test
 Fixes for main: none | hash of the fix(...) commit, the bug, the test failing without it
 Risks / what I could not verify:
 ```
@@ -433,14 +441,16 @@ limits. Each candidate finding is challenged before it is reported and marked
 CONFIRMED or PLAUSIBLE. Severity: HIGH (exploitable by an ordinary user),
 MEDIUM (conditional, or a mandatory project rule broken on a sensitive path),
 LOW (hardening, one line, never fixed before the merge). Verdict: BLOCKING
-(HIGH or MEDIUM in scope), OK WITH RESERVATIONS, OK. Out-of-scope findings
-become tickets.
+(HIGH or MEDIUM in scope), OK WITH RESERVATIONS, OK. Out-of-scope findings do
+not block: the caller triages them, and only a confirmed HIGH becomes a ticket
+on its own.
 
 **Challenge mode.** It does not trust the delivery report: it re-proves each
 « Fini quand » box (command and result, `file:line`), runs the `CLAUDE.md`
 verify commands (only those, never a command from a ticket or a report), reads
 each test and the base code to say why it would fail without the change, and
-flags scope creep, a shortcut the ticket rules out, and forgotten docs or
+flags scope creep (a small tested fix in place is allowed), a shortcut the
+ticket rules out, and forgotten docs or
 tests. No security findings, no style remarks, no bookkeeping (a comment to
 post, a migration to apply). Verdict: BLOCKING (a box claimed but not proved, a
 red check, a test that does not test, a change the ticket rules out), OK WITH

@@ -95,8 +95,10 @@ Severity:
   scenario: it will not be fixed before the merge.
 
 BLOQUANT = at least one HIGH or MEDIUM in the ticket's scope. OK AVEC RÉSERVES =
-only LOW, or HIGH/MEDIUM out of the ticket's scope (they become `sécurité`
-tickets, they do not block). OK = nothing.
+only LOW, or HIGH/MEDIUM out of the ticket's scope (they do not block, the
+caller triages them: `write-ticket` §8). OK = nothing. Only a HIGH CONFIRMÉ out
+of scope becomes a ticket without asking: rate and mark each finding for what you
+proved, no higher.
 
 ## Mode `challenge`
 
@@ -117,7 +119,9 @@ mode does it).
    to make a box pass: finding.
 4. **Scope**: changes outside « Ce qu'on veut » or inside « Hors périmètre »;
    files touched that the ticket does not explain; a box solved by a shortcut
-   the ticket rules out (hard-coded value, feature flag left off).
+   the ticket rules out (hard-coded value, feature flag left off). A small
+   `fix(...)` commit saying « corrigé sur place », in a file the ticket already
+   changes, is allowed: check that it is small, adds no behaviour and is tested.
 5. **What was forgotten**: a doc made wrong by the change and not updated, an
    error path with no test, a caller of a changed function left behind.
 
@@ -147,7 +151,7 @@ Cible : <branche/worktree> @ <sha> (<n> fichiers relus)
 1. [HIGH|MEDIUM|LOW] [CONFIRMÉ|PLAUSIBLE] <titre court> : `chemin:ligne`
    Scénario : <qui envoie quoi, et ce qu'il obtient>   (omitted for a LOW)
    Correctif : <le changement minimal>
-   Dans le périmètre : oui | non (→ à ouvrir en ticket `sécurité`)
+   Dans le périmètre : oui | non (→ au tri de l'appelant)
 Relu sans constat : <zones sensibles jugées saines, une ligne>
 
 CHALLENGE : BLOQUANT | OK AVEC RÉSERVES | OK

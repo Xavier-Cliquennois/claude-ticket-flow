@@ -226,7 +226,7 @@ section is older. Upgrading a section brings it to that number.
 
 ```markdown
 ## Workflow
-<!-- ticket-flow workflow: 8 -->
+<!-- ticket-flow workflow: 9 -->
 
 ### Tickets
 - Suivi : <GitHub issues de owner/repo | Linear, équipe X, projet Y>.
@@ -249,9 +249,10 @@ section is older. Upgrading a section brings it to that number.
 - Worktree : `git worktree add ../<repo>-<N> -b <branche>`, branche `<convention>`.
 - Vérifier : `<commandes réelles, dans l'ordre>`.
 - Navigateur (si UI) : Chrome (`mcp__claude-in-chrome__*`) d'abord. Playwright (`mcp__plugin_playwright_playwright__*`) si Chrome est fermé ou échoue 2-3 fois. Sinon écrire « test navigateur NON FAIT » et pourquoi.
-- Revue : l'agent `reviewer` (un seul passage, mode `security`) passe avant la fusion quand le ticket porte `sécurité` ou que le diff touche une zone sensible (<zones du projet, ex. auth, données utilisateur, entrées non fiables, secrets, SQL, shell, rendu HTML, dépendances, CI et déploiement>). Un diff de doc, de commentaires, de tests ou de style seul ne passe par aucune revue. Un constat HIGH/MEDIUM bloque la fusion, un constat hors périmètre devient un ticket `sécurité`, un LOW ou une réserve ne se corrige pas avant la fusion (commentaire sur le ticket). Un ticket `challenger` ajoute le mode `challenge` au même passage : un BLOQUANT bloque la fusion. Une re-revue n'a lieu qu'après un constat de sécurité MEDIUM ou plus corrigé, et deux tours au plus.
+- Revue : l'agent `reviewer` (un seul passage, mode `security`) passe avant la fusion quand le ticket porte `sécurité` ou que le diff touche une zone sensible (<zones du projet, ex. auth, données utilisateur, entrées non fiables, secrets, SQL, shell, rendu HTML, dépendances, CI et déploiement>). Un diff de doc, de commentaires, de tests ou de style seul ne passe par aucune revue. Un constat HIGH/MEDIUM dans le périmètre bloque la fusion. Un constat hors périmètre, un LOW ou une réserve ne se corrige pas avant la fusion : il passe par le tri des tickets nés d'une livraison. Un ticket `challenger` ajoute le mode `challenge` au même passage : un BLOQUANT bloque la fusion. Une re-revue n'a lieu qu'après un constat de sécurité MEDIUM ou plus corrigé, et deux tours au plus.
 - Fusion : <PR vers X, merge commit | merge local --no-ff>. <règles de branche protégée>
-- Clôture : cocher les cases « Fini quand » au fil de l'eau, commenter ce qui a été vérifié, fermer soi-même quand tout est coché (`Closes #N` ne ferme rien si la fusion ne vise pas la branche par défaut). S'il ne reste qu'une vérification à la main : « à valider ». S'il reste du code : ticket de suite, jamais un ticket laissé ouvert. Ouvrir les tickets révélés.
+- Clôture : cocher les cases « Fini quand » au fil de l'eau, commenter ce qui a été vérifié, fermer soi-même quand tout est coché (`Closes #N` ne ferme rien si la fusion ne vise pas la branche par défaut). S'il ne reste qu'une vérification à la main : « à valider ». S'il reste du code : ticket de suite, jamais un ticket laissé ouvert.
+- Tickets nés d'une livraison (règle de tri : `write-ticket` §8) : créés sans demander seulement les suites, un constat de sécurité HIGH confirmé hors périmètre et un bloquant d'une case nommée du « Fini quand » de l'épic. Le reste va dans une liste « à trier », jamais créé sans l'accord de l'utilisateur. Un petit défaut dans un fichier déjà modifié se corrige sur place.
 
 ### Code
 - Pas de duplication, autant que possible. Avant d'écrire quelque chose, chercher un composant, une fonction ou un style existant qui le fait déjà, et le réutiliser. Si on demande « comme X », réutiliser X (en extrayant un composant partagé si besoin) au lieu de le copier. Améliorer un composant existant qui marche plutôt que le recréer de zéro. Tout brief de sous-agent rappelle cette règle explicitement.

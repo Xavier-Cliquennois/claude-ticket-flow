@@ -2,7 +2,7 @@
 
 What happens, step by step, when `run-epic` runs an epic, and what you see.
 
-> Up to date as of 2026-11-10 (ticket-flow 0.11.0).
+> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
 
 ## Start it
 
@@ -83,7 +83,7 @@ final merge, and the report format.
 | READY TO MERGE | applies the review gate to the diff: one `reviewer` run: security mode when `sécurité` or a sensitive area, challenge mode on a ticket labelled `challenger`, none on a docs/tests-only diff; BLOCKING from either mode → sends the findings back (a second review only after a MEDIUM-or-higher security fix, two rounds at most); OK → "merge", once the previous merge is done |
 | MERGED | checks the ticket's real state: closed → ✅; to validate → 🧪; code left → follow-up ticket, original closed; comments the epic, refills the slot |
 | BLOCKED / NOT DELIVERED | comments the reason, parks the ticket, refills the slot; relaunches once at most |
-| revealed tickets | creates them with `write-ticket` (sub-issue if the epic needs them) |
+| revealed needs, out-of-scope findings | [triage](../reference/tickets-and-labels.md#tickets-born-from-a-delivery): creates only a confirmed HIGH or a named blocker, lists the rest « à trier » |
 
 Two BLOCKING rounds in a row park the ticket and tell you.
 
@@ -114,8 +114,8 @@ leftover point (what, why not now, what it would take) and leaves the ticket
 to the orchestrator, which checks the merge and that no follow-up exists yet,
 creates the follow-up ticket with
 the remaining boxes, attaches it to the epic, carries over the original's open
-blocked-by links, comments and closes the original, and adds the follow-up to the epic's table and graph, like any ticket
-revealed during the run (in a wave not started yet when it fits, otherwise a
+blocked-by links, comments and closes the original, and adds the follow-up to the epic's table and graph, like any blocker
+added during the run (in a wave not started yet when it fits, otherwise a
 new row). Only a manual check keeps a merged ticket open (🧪).
 
 An epic written before this section existed gets it added in pre-flight.
@@ -133,9 +133,11 @@ fork a ticket agent spawned are not counted.
 
 ### 4. Closing
 
-The orchestrator comments the epic with what was delivered (with merge
-commits), what is parked and why, the revealed tickets, and the epic's own
-"done when" box by box. It closes the epic only when those boxes are honestly
+The orchestrator comments the epic with the ticket count (planned, added,
+outside the epic, to triage, still open), what was delivered (with merge
+commits), what is parked and why, the tickets created, the epic's own
+"done when" box by box, and the « à trier » list grouped by area, from which
+you pick what becomes a ticket. It closes the epic only when those boxes are honestly
 ticked, then tells you what needs you.
 
 ## What you see while it runs

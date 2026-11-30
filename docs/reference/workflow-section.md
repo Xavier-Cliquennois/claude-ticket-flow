@@ -3,10 +3,10 @@
 The per-project settings every ticket-flow skill reads, field by field, with
 examples.
 
-> Up to date as of 2026-11-24 (ticket-flow 0.17.0).
+> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
 
 `setup-project` writes this section; you can also edit it by hand. Its first
-line under the heading is a template marker, `<!-- ticket-flow workflow: 8 -->`:
+line under the heading is a template marker, `<!-- ticket-flow workflow: 9 -->`:
 the update band offers to run `setup-project` when a project's marker is
 missing or lower than the plugin's (see
 [skills.md](skills.md#update-band)). The number only moves when the template
@@ -75,17 +75,21 @@ This block exists only when the project chose mise and/or Doppler.
 - Review: the `reviewer` agent (one run, security mode) before the merge when the ticket carries
   `sécurité` or the diff touches a sensitive area (auth, user data, untrusted
   input, secrets, SQL, shell, HTML rendering, dependencies, CI and deploy);
-  a docs, comments, tests or styles only diff gets no review; HIGH/MEDIUM block;
-  out-of-scope findings become `sécurité` tickets. A `challenger` ticket adds
+  a docs, comments, tests or styles only diff gets no review; HIGH/MEDIUM in
+  scope block; out-of-scope findings go to triage. A `challenger` ticket adds
   the challenge mode to the same run; its BLOCKING blocks the merge.
   Only a BLOCKING or MEDIUM-or-higher finding triggers a fix round (two rounds
-  at most); LOW findings and réserves go to the merge comment.
+  at most); LOW findings and réserves go to the « à trier » list.
 - Merge: PR to `main`, merge commit, after green CI.
 - Closing: tick "done when" boxes as you go, comment what was checked, close
   it yourself when every box is ticked (`Closes #N` does nothing when the merge
   does not target the default branch); only a human check left → to validate;
-  code left → a follow-up ticket, never a ticket left open; open revealed
-  tickets.
+  code left → a follow-up ticket, never a ticket left open.
+- Tickets born from a delivery
+  ([rule](tickets-and-labels.md#tickets-born-from-a-delivery)): created without
+  asking only follow-ups, a confirmed HIGH security finding out of scope and a
+  blocker of a named epic box; the rest is a « à trier » list, never created
+  without your yes. A small defect in a file already changed is fixed in place.
 
 ### Code
 - No duplication, whenever possible: before writing something, look for an

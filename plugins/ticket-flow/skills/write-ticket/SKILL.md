@@ -1,6 +1,6 @@
 ---
 name: write-ticket
-description: Write a ticket or an epic in the ticket-flow house shape - template with "Fini quand", model/effort/size/type labels, `challenger` only on a ticket with no security review where a false « done » would be plausible and costly, and a size gate that splits any ticket too big for one agent into a sized epic with waves. Use whenever creating an issue, a Linear ticket, an epic or sub-issues ("crée un ticket", "ouvre une issue", "fais un épic", "découpe ça"), including tickets a delivery revealed.
+description: Write a ticket or an epic in the ticket-flow house shape - template with "Fini quand", model/effort/size/type labels, `challenger` only on a ticket with no security review where a false « done » would be plausible and costly, and a size gate that splits any ticket too big for one agent into a sized epic with waves. Use whenever creating an issue, a Linear ticket, an epic or sub-issues ("crée un ticket", "ouvre une issue", "fais un épic", "découpe ça"), and to triage what a delivery or a review revealed (which items become tickets, grouped how, inside the epic or not).
 ---
 
 # write-ticket
@@ -316,7 +316,7 @@ GitHub:
 - A rate-limit error (403 / 429): read `gh api rate_limit`, wait for the reset
   of the exhausted resource, never retry in a loop; a board move still limited
   is left to the orchestrator and named in the announce.
-  A ticket created for an epic (follow-up, revealed) is attached at once: the
+  A ticket the triage gate (§8) puts in an epic (follow-up, blocker) is attached at once: the
   epic's state is read from its sub-issues, so an unattached ticket does not exist for it.
   Read them with `gh api --paginate ... --jq`, never plain `per_page`: it caps at 30.
 
@@ -344,3 +344,77 @@ or a Linear project; an `epic` label is optional, never required to find one.
 
 Tell the user, per ticket: number, title, labels, assignee (or « non
 assigné »), and either « à traiter à la suite » or « pas urgent ». If you split, show the epic table.
+
+## 8. Tickets born from a delivery (the triage gate)
+
+A delivery and its reviews reveal more than a run can close: with one ticket per
+item, an epic ends with more tickets than it started with. This section is the
+one rule; `deliver-ticket`, `run-epic` and every review point here. An **item**
+is a revealed need, an out-of-scope finding, a LOW, a réserve or a gap found.
+The unticked boxes of a merged ticket are not an item: they are its own scope,
+carried by a follow-up (§5).
+
+### Created without asking: three cases only
+
+1. A follow-up « suite de #N » (§5).
+2. A security finding rated HIGH **and** CONFIRMÉ, outside the reviewed
+   ticket's scope: a `sécurité` ticket, told to the user at once.
+3. A **blocker**: without it, a named box of the epic's « Fini quand » cannot be
+   ticked, or a ticket of the plan cannot be delivered. You quote that box (or
+   give that ticket's number) as read on the tracker, never from a report. You
+   cannot name one → it is not a blocker.
+
+### Everything else is « à trier »
+
+A LOW or a PLAUSIBLE finding, whatever its severity, never becomes a ticket on
+its own. Neither does a MEDIUM out of scope, a réserve or a revealed need that
+blocks nothing. Create nothing: keep one line per item, in your own words: what,
+where (files), severity if any, source ticket, proposed action (complete #X, new
+ticket, family audit, drop). Post it under « À trier » on the source ticket (in
+its merge comment, or a comment of its own), so it survives the session. A HIGH that is only PLAUSIBLE is also
+told to the user at once. The user picks what becomes a ticket; an autonomous
+run creates nothing from this list.
+
+### Inside or outside the epic
+
+A follow-up and a blocker are sub-issues of the epic, launched in this run only
+if the epic cannot close without them. Everything else (a HIGH that blocks
+nothing, a ticket the user picks from the list) is standalone, « pas urgent »
+unless it is a HIGH, and not launched in this run unless the user asks.
+
+### One family, one audit
+
+Items are of one **family** when they share a root cause or a defect pattern
+(the same unsafe call, the same duty missing on several paths such as export,
+purge and erasure). A **chain** is an item revealed by a ticket that was itself
+born from a delivery (its « Créé par » line says « révélé par #M »; a follow-up
+counts as the ticket it continues).
+
+- At the second item of a family, or the second link of a chain, stop writing
+  one ticket per item: one **audit** ticket for the family (search first),
+  « Auditer <famille> », `model:opus`, `effort:high`. Its deliverable is a
+  document and a list, not code: « Fini quand » = every place showing the
+  pattern listed (`file:line` and how it was found), and a fix plan grouped into
+  tickets that pass the size gate, proposed to the user.
+- It is created without asking only when one of the family's items would be
+  (case 2 or 3), and that item keeps its own fix ticket. Otherwise it is the
+  proposed action of the family's lines in « à trier ».
+- Once a family has its audit, a further item creates no ticket, a blocker
+  excepted: comment it on the audit. A HIGH is also told to the user at once.
+
+### Group, then complete, before creating
+
+- Group by area (same files or module): one ticket per area, each item a « Fini
+  quand » box, as long as the ticket passes the size gate (§2).
+- Search the open tickets on that area (§1). One covers it, nobody is delivering
+  it (no worktree, not « en cours ») and it still passes the size gate with the
+  addition → complete it instead of creating: a comment (your own words, source
+  #N), and, on the user's yes only, its box added to « Fini quand » through the
+  body procedure of `deliver-ticket` « REST first »: the box written in a
+  `mktemp` file, inserted after a line number checked as digits
+  (`sed "${line}r $add" "$old" > "$new"`), `diff` showing added lines only,
+  `cmp -s` before the PATCH.
+
+Every ticket born from a delivery says so in its « Créé par » line, « révélé par
+#N » (a follow-up: « suite de #N »), whoever creates it: that line is how a
+chain is seen.

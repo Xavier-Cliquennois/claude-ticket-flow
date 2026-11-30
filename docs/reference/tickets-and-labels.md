@@ -3,7 +3,7 @@
 The ticket and epic templates, the standard labels, and how `write-ticket`
 decides a ticket is too big and splits it.
 
-> Up to date as of 2026-11-24 (ticket-flow 0.17.0).
+> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
 
 ## The size gate
 
@@ -161,8 +161,8 @@ few, because each pass costs tokens and, in the measured epic, no re-pass
 found anything new:
 - Only a BLOCKING, or a security finding rated MEDIUM or higher inside the
   diff, sends a ticket back to its agent. A LOW or a reservation never does:
-  it goes to the merge comment and the closing summary, and you decide
-  whether it becomes a ticket.
+  it joins the « à trier » list
+  ([tickets born from a delivery](#tickets-born-from-a-delivery)).
 - In the fix message the orchestrator asks, for each finding, the commit that
   fixes it and the test or command that fails without it. With that proof for
   every finding, a challenge BLOCKING needs no new review.
@@ -212,6 +212,50 @@ never "Improve X".
 
 The children are not listed in the body: they are the epic's sub-issues, shown
 by GitHub or Linear under the epic.
+
+## Tickets born from a delivery
+
+Deliveries and reviews reveal more than a run can close. With one ticket per
+item, an epic ends with more tickets than it started with: in two measured
+projects, at least 40 % of recent tickets were born from a delivery, one epic
+grew from 8 to 43 tickets, and security tickets revealed two to six times more
+tickets than the others. `write-ticket` §8 is the single rule, and
+`deliver-ticket`, `run-epic` and the reviews point to it.
+
+```mermaid
+flowchart TD
+  I["item: revealed need or review finding"] --> S{"small defect seen while building,<br/>in a file the ticket changes?"}
+  S -->|yes| F["fixed in place"]
+  S -->|no| B{"HIGH and confirmed,<br/>or blocks a named box?"}
+  B -->|HIGH, blocks nothing| O["ticket outside the epic,<br/>not launched"]
+  B -->|blocker| E["ticket in the epic"]
+  B -->|neither| L["à trier list:<br/>you pick"]
+```
+
+| Created without asking | Where it goes |
+|---|---|
+| a follow-up « suite de #N » (unticked boxes of a merged ticket) | the epic, launched only if the epic cannot close without it |
+| a security finding rated HIGH and CONFIRMÉ, outside the ticket's scope | `sécurité` ticket, you are told at once; outside the epic unless it blocks it |
+| a blocker: a named box of the epic's « Fini quand » cannot be ticked, or a planned ticket cannot be delivered, without it | the epic |
+
+- **Everything else** (LOW, plausible, MEDIUM out of scope, reservation, need
+  that blocks nothing) is one line of the « à trier » list: posted on the source
+  ticket, grouped in the closing summary with a proposed action. Nothing is
+  created from it without your yes. A plausible HIGH is also told to you at once.
+- **One family, one audit**: at the second item sharing a root cause or defect
+  pattern, or the second link of a chain (an item revealed by a ticket itself
+  revealed), one « Auditer <famille> » ticket lists every occurrence and
+  proposes the fix plan, instead of one ticket per item.
+- **Group, then complete**: one ticket per area within the size gate; an open
+  ticket nobody is delivering is completed before a new one is created.
+- **Fix in place**: about 20 lines at most, in a file the ticket already
+  changes, no new behaviour, contract, dependency or product decision, its own
+  `fix` commit with a test, before the review.
+- Each such ticket says « révélé par #N » or « suite de #N », which is how a
+  chain is seen.
+
+These rules do not make defects disappear: they leave you the decision and keep
+one problem from being handled as ten tickets.
 
 ## Author and assignee
 

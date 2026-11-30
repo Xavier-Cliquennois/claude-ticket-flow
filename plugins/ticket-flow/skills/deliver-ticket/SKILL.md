@@ -1,6 +1,6 @@
 ---
 name: deliver-ticket
-description: Deliver one ticket (GitHub issue or Linear) end to end - read it with its comments, check it passes the size gate, open the worktree, build only its scope, verify, update docs in the same commit, gate the merge on one `reviewer` agent run when the diff touches a sensitive area (security mode) or the ticket is labelled `challenger` (challenge mode), skipping both on a docs-only diff, merge as the project's CLAUDE.md says, tick the "Fini quand" boxes with proof, move the board, open revealed tickets. Runs in the current session, or as the procedure a run-epic ticket agent follows (agent mode, stops before merge). Use when the user says "fais le ticket 42", "livre le ticket", "attaque l'issue #42", "traite ABC-12", "corrige le bug du ticket N", or reports a human check done on a ticket in « à valider » ("j'ai testé #380, c'est bon").
+description: Deliver one ticket (GitHub issue or Linear) end to end - read it with its comments, check it passes the size gate, open the worktree, build only its scope, verify, update docs in the same commit, gate the merge on one `reviewer` agent run when the diff touches a sensitive area (security mode) or the ticket is labelled `challenger` (challenge mode), skipping both on a docs-only diff, merge as the project's CLAUDE.md says, tick the "Fini quand" boxes with proof, move the board, triage revealed items. Runs in the current session, or as the procedure a run-epic ticket agent follows (agent mode, stops before merge). Use when the user says "fais le ticket 42", "livre le ticket", "attaque l'issue #42", "traite ABC-12", "corrige le bug du ticket N", or reports a human check done on a ticket in « à valider » ("j'ai testé #380, c'est bon").
 ---
 
 # deliver-ticket
@@ -73,8 +73,9 @@ delimiter of a heredoc or a `'` or an `e`/`w` flag of `sed`.
      `-i`. Moving a box to a follow-up #M (`m` checked as digits) is
      `sed "${line}s/^- \[ \]/- [x]/;${line}s/\$/ → déplacée vers #${m}/" "$old" > "$new"`.
      No other edit of a body line: the user's proof goes in a COMMENT, never in
-     the body. Then `diff "$old" "$new"` must show exactly one hunk `NcN`, else
-     write nothing and tell the user;
+     the body (adding a box to complete an open ticket is `write-ticket` §8).
+     Then `diff "$old" "$new"` must show exactly one hunk `NcN`, else write
+     nothing and tell the user;
    - right before the PATCH, read the body again into `cur` (same checks),
      `cmp -s "$old" "$cur"`; different → start over once, then write nothing and
      tell the user. The file passed to `@` is a `mktemp` of this same call.
@@ -145,7 +146,15 @@ call goes through.
 ## 3. Build
 
 - Scope: this ticket only, the files it names first. A need outside it becomes a
-  « ticket révélé » (title + one line), not code.
+  « ticket révélé » line (a candidate, not a ticket yet), not code, with one
+  exception, the **fix in place**.
+- **Fix in place**: a small defect in a file this ticket already changes (about
+  20 lines at most; no new behaviour, public contract, dependency or product
+  decision; never a file a sibling agent owns) is fixed in the same branch
+  instead of becoming a ticket: its own `fix(...)` commit whose body says
+  « corrigé sur place pendant #N », with a test that fails without it (none
+  practical: say why), named in the report. Only before the review: after it, no
+  commit nobody asked for.
 - Follow the CLAUDE.md's code rules (its `### Code` block, language, security
   patterns, style of the surrounding code).
 - No duplication: before writing something, look for an existing component,
@@ -237,9 +246,9 @@ shows it live:
   - challenge BLOQUANT → fix in scope. OK AVEC RÉSERVES → show the réserves to
     the user with the step 7 report. A box it marks « non prouvé » is not
     ticked.
-  - OK / OK AVEC RÉSERVES → out-of-scope findings become `sécurité` tickets
-    (`write-ticket`). A LOW or a réserve is not fixed before the merge: show
-    it with the step 7 report, the user decides whether it becomes a ticket.
+  - Out-of-scope findings (whatever the verdict), LOW and réserves are not
+    fixed before the merge: show them with the step 7 report, they go through
+    the triage gate (`write-ticket` §8) at step 8.
 - Round rules (each review pass costs tokens, and in a real epic no re-pass
   ever found anything new):
   - Once the fix is made, for each finding keep the commit that fixes it and
@@ -307,9 +316,11 @@ shows it live:
 - Board to match (`move-card`, as in step 2). Direct mode, ticket in an epic whose body has a « Vagues »
   section: update its node and wave cell as `run-epic` §2 says (agent mode: the
   orchestrator does it).
-- Revealed tickets → create them with `write-ticket` (sub-issue of the parent
-  epic if they serve its « Fini quand », otherwise standalone, « pas urgent »).
-  Agent mode: do not create them, list them in the report; the orchestrator creates them.
+- Revealed needs, out-of-scope findings, LOW and réserves → the triage gate of
+  `write-ticket` §8, never one ticket per item. Direct mode: create only what it
+  creates without asking, quote the rest under « À trier » in the merge comment
+  and show it grouped by area in your report: the user picks. Agent mode: create
+  nothing, list them in the report; the orchestrator triages them.
 - Agent mode: send the report with ÉTAT « FUSIONNÉ ».
 
 ## 9. Report
@@ -324,11 +335,12 @@ Vérifs : commande → résultat
 Navigateur : Chrome | Playwright | NON FAIT (raison)
 Doc : mise à jour (fichiers) | aucune concernée
 Suite : fermé | à valider (quoi vérifier, comment, qui) | reste : par point, la case, quoi, pourquoi pas maintenant, ce qu'il faudrait
-Tickets révélés : titre + une ligne chacun
+Tickets révélés : un par ligne : quoi, fichiers, la case de l'épic ou le ticket qu'il bloque, ou « aucun blocage »
+Corrigé sur place : aucun | un par ligne : commit, fichier, le défaut, son test
 Risques / ce que je n'ai pas pu vérifier :
 ```
 
 « Suite » can hold both « à valider » and « reste » (outcome 3 then 2).
 
 In direct mode, end with what needs the user (boxes to check by eye,
-decisions, revealed tickets to prioritise).
+decisions, the « à trier » items to pick from).

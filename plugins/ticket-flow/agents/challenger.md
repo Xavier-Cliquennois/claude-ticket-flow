@@ -45,7 +45,9 @@ the same before and after; a build output folder ignored by git is fine).
    box pass: finding.
 4. **Scope**: changes outside « Ce qu'on veut » or inside « Hors périmètre »;
    files touched that the ticket does not explain; a box solved by a shortcut
-   the ticket rules out (hard-coded value, feature flag left off).
+   the ticket rules out (hard-coded value, feature flag left off). A small
+   `fix(...)` commit saying « corrigé sur place », in a file the ticket already
+   changes, is allowed: check that it is small, adds no behaviour and is tested.
 5. **What was forgotten**: doc made wrong by the change and not updated
    (`project-docs`), an error path with no test, a caller of a changed
    function left behind.

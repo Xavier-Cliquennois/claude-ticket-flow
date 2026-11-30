@@ -13,7 +13,7 @@ Claude Code the skills to follow it:
 
 It works with GitHub issues, GitHub Projects boards and Linear.
 
-> Up to date as of 2026-11-24 (`ticket-flow` 0.17.0, `orchestra` 0.6.1), tested with Claude Code 2.1.295.
+> Up to date as of 2026-11-30 (`ticket-flow` 0.18.0, `orchestra` 0.6.1), tested with Claude Code 2.1.295.
 
 ## Install
 
@@ -60,7 +60,7 @@ flowchart LR
 | `setup-project` | skill | Checks git, the GitHub remote, the tracker and its labels, offers to create what is missing, writes the `## Workflow` section of `CLAUDE.md`. |
 | `write-ticket` | skill | Ticket and epic templates with a "done when" checklist and who created it (the person to ask); always asks who takes the ticket; model, effort, size, type, security and challenger labels; **splits tickets too big for one agent**; puts tickets on the board. |
 | `deliver-ticket` | skill | Delivers one ticket end to end in the session: worktree, build, verify, docs, security review, merge, boxes, board. Also the procedure `run-epic`'s agents follow. |
-| `run-epic` | skill | Orchestrates an epic or a list of tickets in the background: waves, capped parallel agents, security gate, serialized merges, checkboxes, board moves, revealed tickets. |
+| `run-epic` | skill | Orchestrates an epic or a list of tickets in the background: waves, capped parallel agents, security gate, serialized merges, checkboxes, board moves, triage of what deliveries reveal (few new tickets, epic scope held). |
 | `reviewer` | agent | Read-only review of a delivery in ONE run, with a verdict per mode: `security` (the ticket is `sécurité` or the diff touches a sensitive area, never on docs only) and `challenge` (tickets labelled `challenger` with no security review, where a false "done" is plausible and costly): loads the context and runs the checks once; verdicts BLOCKING / OK WITH RESERVATIONS / OK with verified findings. |
 | `security-reviewer`, `challenger` | agent | The same two reviews as separate single-purpose agents, for when you ask for just one by hand; the workflow skills use `reviewer`. |
 | `project-docs` | skill | Documentation standard (layout, naming, Mermaid, SVG) and a docs audit mode. |

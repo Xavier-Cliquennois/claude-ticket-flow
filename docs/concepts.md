@@ -2,7 +2,7 @@
 
 What the ticket-flow method is, and why each of its rules exists.
 
-> Up to date as of 2026-11-10 (ticket-flow 0.11.0).
+> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
 
 ## The idea in one paragraph
 
@@ -104,9 +104,8 @@ CI and deploy), the orchestrator runs the read-only `reviewer`
 agent (security mode) on the branch. A diff of docs, comments, tests or styles only goes
 without it.
 HIGH or MEDIUM findings in scope block the merge and go back to the agent;
-findings outside the ticket's scope become `sécurité` tickets and do not block.
-LOW findings and réserves never send a ticket back: they go to the merge
-comment. A re-review happens only after a MEDIUM-or-higher security finding
+findings outside the ticket's scope do not block and go to triage. LOW findings
+and réserves never send a ticket back. A re-review happens only after a MEDIUM-or-higher security finding
 was fixed, and two rounds at most (a measured epic found nothing new in any
 of its re-passes).
 
@@ -120,6 +119,15 @@ a ticket with no security review where a false « done » is plausible and
 costly: a box proved by a judgment, `model:opus` changing code behaviour, a
 data migration, concurrency, a public API. A `sécurité` ticket gets it only on
 request. Never on docs, tests only, a config value or a rename.
+
+### An epic must be able to end
+
+A delivery and its review reveal more than the run can close. Only follow-ups,
+a confirmed HIGH security finding and a blocker of a named epic box become
+tickets on their own; the rest is a list you pick from. A small defect in a
+file already changed is fixed in place, and a family of defects gets one audit
+ticket instead of a cascade. See
+[tickets born from a delivery](reference/tickets-and-labels.md#tickets-born-from-a-delivery).
 
 ### One merge at a time
 

@@ -71,10 +71,11 @@ Cible : <branche/PR/worktree> (<n> fichiers relus)
 1. [HIGH] [CONFIRMÉ] <titre court> : `chemin:ligne`
    Scénario : <qui envoie quoi, et ce qu'il obtient>
    Correctif : <le changement minimal>
-   Dans le périmètre : oui | non (→ à ouvrir en ticket `sécurité`)
+   Dans le périmètre : oui | non (→ au tri de l'appelant)
 
 Relu sans constat : <zones sensibles regardées et jugées saines, une ligne>
 ```
 
 BLOQUANT = at least one HIGH or MEDIUM in scope. OK AVEC RÉSERVES = only LOW, or
-MEDIUM/HIGH out of the ticket's scope (they become tickets, they don't block).
+MEDIUM/HIGH out of the ticket's scope (they don't block, the caller triages them:
+`write-ticket` §8).
