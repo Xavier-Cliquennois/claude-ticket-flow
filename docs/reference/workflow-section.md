@@ -3,7 +3,7 @@
 The per-project settings every ticket-flow skill reads, field by field, with
 examples.
 
-> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
+> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
 
 `setup-project` writes this section; you can also edit it by hand. Its first
 line under the heading is a template marker, `<!-- ticket-flow workflow: 9 -->`:
@@ -26,13 +26,19 @@ language. Fields that do not apply are left out, never left as placeholders.
 | Browser check rule | deliver-ticket, run-epic | Chrome, then Playwright, else NOT DONE |
 | Review rule | deliver-ticket, run-epic | one `reviewer` run: security mode when `sécurité` or a sensitive area, challenge mode on a `challenger` ticket, none on docs only; HIGH/MEDIUM in scope block |
 | Merge flow (PR to main / PR to `dev` then release / local `--no-ff`) | deliver-ticket, run-epic | what git history suggests |
-| Max parallel agents | run-epic | 3 |
+| Max parallel agents (this project) | run-epic | 3 |
 | Exclusive resources (never two at once) | deliver-ticket, run-epic | none |
 | The user's own ports and processes agents must never touch or stop (`setup-project` asks, « none » is a valid answer) | deliver-ticket, run-epic | none protected; agents still stop only processes they started |
 | Small changes: what may skip the ticket (one or two lines asked by the user, no new behaviour, no sensitive area; done by the session itself, orchestrator included, with verify, a commit saying why and the usual merge flow) | deliver-ticket, run-epic | that same rule |
 | Code rules: always the no-duplication rule (reuse an existing component, function or style before writing one, reuse X when asked for "like X", improve rather than rewrite, restate it in every sub-agent brief), plus the project's own (language, commit convention, framework pattern) | deliver-ticket, run-epic (agent prompt) | the no-duplication rule |
 | Project delivery skill, if any | deliver-ticket (defers to it), run-epic | `deliver-ticket` |
 | Docs location and rule | project-docs | `docs/`, same-commit rule |
+
+One setting lives outside the project, in your global `~/.claude/CLAUDE.md`,
+because every session of the machine draws on the same usage window: « Agents
+en parallèle sur la machine : M ». `run-epic` counts the agents of every live
+run in `~/.claude/ticket-flow/runs/` against it (M = the project's cap when
+absent) and turns on its economy mode while another run is live.
 
 ## Example: GitHub issues and a Projects board
 

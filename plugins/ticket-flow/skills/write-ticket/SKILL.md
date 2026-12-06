@@ -33,8 +33,19 @@ filling up: that is what keeps it sharp and cheap. Score the ticket:
 | Human time | < ½ day | ≤ 1 day | > 1 day |
 | Open product/architecture decisions | 0 | 0 (decided in the ticket) | any undecided |
 | Exploration needed before coding | none | one known area | "find out where/why" |
+| Code to read + code to write (lines, tests included) | < 800 | ≤ 2 000 | > 2 000 |
 
 Any column in "too big" → split. Do not label anything `taille:L`.
+
+The last row is the cost signal. An agent's cost is about its mean context
+times its number of tool calls, and both grow with the work: an agent of 120
+calls costs about 1.6 times two agents of 60. Measured on real epics: about
+30 calls plus 25 per 1 000 lines written, and past 80 calls the context goes
+over 200 000 tokens. Estimate the lines from the files named (`wc -l` of the
+code to port or read, the size of a similar past change). When the epic has an
+effort file (`run-epic` §2, « Effort sub-section »), its `calls` and `added`
+columns recalibrate the row: a domain whose tickets went over 80 calls splits
+its next tickets smaller.
 
 How to split, in this order of preference:
 1. **Decide first**: undecided questions become a short `model:opus` ticket
@@ -46,6 +57,9 @@ How to split, in this order of preference:
 4. **By layer only when a layer is a prerequisite** (a migration other tickets need).
 5. **Mechanical bulk** (rename across 40 files, i18n sweep) is one `model:sonnet`
    ticket per area, files listed.
+6. **A port** (one language to another, at parity): one ticket per module and
+   its tests, the first one `model:opus` when it sets the patterns the others
+   copy, the others `model:sonnet` with « parité : <commande> » as a box.
 
 Each piece must pass the gate on its own. The pieces become sub-issues of an epic
 (existing or new).
@@ -55,28 +69,42 @@ Each piece must pass the gate on its own. The pieces become sub-issues of an epi
 Every ticket carries one model label and one effort label: `run-epic` launches
 its agent with exactly those.
 
-Model, by the question "does the agent have to choose between options the
-ticket does not settle?":
-- No → `model:sonnet`: the ticket says what to do and how to verify it;
-  mechanical or well-located change; a11y/i18n/style fixes checked in the DOM.
-- Yes → `model:opus`: ambiguous architecture or product decision, an
-  investigation, a scope the agent must decide itself.
+Model, by the question "can a command prove the ticket is done?":
+- Yes → `model:sonnet`, the default: every « Fini quand » box that is not a
+  human check is proved by a command (tests, a parity check against the
+  existing code, a script), and the ticket names the files and says what to
+  do. A port at parity, tests to write, a bounded change, a mechanical
+  sweep, a11y/i18n/style fixes checked in the DOM. Sonnet costs half of Opus
+  for every token; a wrong turn shows up as a red check, not as a hidden flaw.
+- No → `model:opus`: the agent must choose between options the ticket does
+  not settle, or the result is judged rather than measured. Design (a format,
+  a protocol, an API, the foundation other tickets copy), an investigation or
+  a diagnosis, an intermittent or concurrency bug, the design of a security
+  mechanism, a migration of real data.
+
+In doubt between the two, ask « which box would a command not catch? »: none
+→ `model:sonnet`. A `sécurité` ticket that ports or tests an existing
+mechanism without changing it is `model:sonnet`: its security review runs on
+Opus whatever the ticket's model.
 
 Only two models exist in this workflow, `model:sonnet` and `model:opus`: Fable
-is never used by the agents, whatever the ticket. A choice that is costly and
-hard to see in the "Fini quand" checks (security-sensitive design, an
-intermittent or concurrency bug, a migration of real data, a foundation many
-tickets build on) stays `model:opus`, with `effort:high` (a `sécurité` ticket gets the
-security review; the `challenger` label only if no security review applies).
+is never used by the agents, whatever the ticket. A `model:sonnet` agent that
+reports BLOQUÉ on a technical difficulty, or whose verify commands stay red,
+is re-launched once on Opus (`run-epic` §2, case 4): the label is a starting
+point, not a promise. When that happens, the ticket gets `model:opus` and the
+effort file shows it, so the next tickets of the kind start on Opus.
 
 Effort, only two levels (no other value exists):
-- `effort:high`: correctness matters more than time: `sécurité` label, data
-  migration, concurrency, a public API or contract, a ticket on the epic's
-  critical path, a bug already missed once.
-- `effort:medium`: everything else, most tickets.
+- `effort:high`: correctness matters more than time and the checks would not
+  show it: `sécurité` label on a ticket that designs or changes a security
+  mechanism, data migration, concurrency, a public API or contract, a bug
+  already missed once.
+- `effort:medium`: everything else, most tickets, ports at parity included.
+  High effort means more thinking, and the thinking stays in the agent's
+  context for the rest of its run: it is paid again at every call.
 
-Raise the effort before the model: an `opus` / `effort:high` ticket covers
-the hard cases.
+Raise the effort before the model on a ticket whose oracle is clear; an
+`opus` / `effort:high` ticket covers the hard cases.
 
 Review gate (decided twice: when the ticket is written, from what it will
 change, and again before the merge, from the real diff

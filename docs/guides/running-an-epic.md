@@ -2,7 +2,7 @@
 
 What happens, step by step, when `run-epic` runs an epic, and what you see.
 
-> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
+> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
 
 ## Start it
 
@@ -156,4 +156,12 @@ ticked, then tells you what needs you.
 - Name exclusive resources in `CLAUDE.md` (a benchmark, a lock script, a
   database): the orchestrator gives each to one agent at a time.
 - If an agent's context goes red often, the tickets are too big: tighten the
-  size gate rather than fighting compaction.
+  size gate rather than fighting compaction. The effort file records each
+  agent's model, peak context and cache reads to see which tickets cost most.
+- Another run on the same machine, a short usage window, or an end time
+  (« jusqu'à 16h »): ask for the economy mode, or let the orchestrator turn it
+  on when it sees another run in the machine registry. Half the agents, one
+  Opus ticket agent at a time, no launch or merge that would not end before
+  the end time.
+- On a long epic the orchestrator suggests `/compact` between two waves,
+  when no agent runs: its own context is re-read at every call.

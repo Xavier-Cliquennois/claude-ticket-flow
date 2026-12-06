@@ -3,7 +3,7 @@
 What each piece of the `ticket-flow` plugin does, when it triggers, and what it
 produces.
 
-> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
+> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
 
 Skills trigger two ways: by their slash command (`/ticket-flow:<name>`) or when
 Claude recognises the request from the skill's description (the trigger
@@ -333,6 +333,9 @@ Key behaviours:
   notification shows `?`, and the total says « partiel »); lines come from the ticket's PR via the REST
   API (PR number from its own REST merge proof of the branch it created) or, for
   a local merge, from `git diff --numstat` over the range that merge added.
+  When an agent ends, the plugin's `scripts/agent-usage <agent id>` adds its
+  model, peak context and cache reads, integers read from the usage fields of
+  its transcript (no message text).
   The figures are kept in `<git common dir>/ticket-flow/effort-<E>.tsv`
   (`<E>` checked as an integer, created under `umask 077`, never committed,
   refused if the folder or file is a symlink, re-validated line by line on a

@@ -2,7 +2,7 @@
 
 What the ticket-flow method is, and why each of its rules exists.
 
-> Up to date as of 2026-11-30 (ticket-flow 0.18.0).
+> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
 
 ## The idea in one paragraph
 
@@ -62,14 +62,16 @@ always means « only a check is left ».
 
 ### A model and an effort label on every ticket
 
-`model:sonnet` when the ticket says what to do and how to verify it.
-`model:opus` when the agent has to choose between options the ticket does not
-settle (architecture, product, an investigation, a large scope).
+`model:sonnet` by default: when a command proves the ticket is done (tests,
+parity, a script). `model:opus` when the agent has to choose between options
+the ticket does not settle, or when the result is judged rather than measured
+(design, an investigation, a diagnosis, concurrency, a data migration). A
+Sonnet agent that gets stuck is re-launched once on Opus.
 Fable is not used by the workflow: a costly choice stays `model:opus`, with
 `effort:high` and a `challenger` where a false « done » would be plausible.
 
 `effort:medium` for most tickets, `effort:high` when correctness matters
-more than time; there is no other level. `run-epic` launches each agent on
+more than time and the checks would not show it; there is no other level. `run-epic` launches each agent on
 the model and the effort its ticket names. How to choose:
 [tickets-and-labels.md](reference/tickets-and-labels.md#choosing-the-model-the-effort-and-the-challenger).
 
@@ -78,7 +80,11 @@ the model and the effort its ticket names. How to choose:
 Agents running at once share one machine (dev servers, test runners, sometimes
 the CI runner) and one repository. Two rules keep them out of each other's way:
 
-- **a cap**: at most N agents run at once (N is set per project, 3 by default);
+- **a cap**: at most N agents run at once (N is set per project, 3 by default),
+  and every run of the machine registers its agents in
+  `~/.claude/ticket-flow/runs/`, so two sessions share one cap (« Agents en
+  parallèle sur la machine », N by default) and both switch to an economy
+  mode: half the agents, one Opus ticket agent at a time;
 - **no file overlap within a wave**: two tickets touching the same files never
   run together. That is why every ticket lists the files it will probably touch.
 
@@ -93,7 +99,11 @@ parks what depends on it and keeps the other slots busy.
 ### The orchestrator keeps its own context small
 
 It never reads diffs, logs or code. Agents send a fixed 25-line report; the
-orchestrator decides from that.
+orchestrator decides from that, sums it up in one line and keeps the run's
+state in the epic body, the board and the effort file. Every call re-reads the
+whole context, for the orchestrator as for the agents: an agent over 150 000
+tokens gets a fresh `t<N>b` for a rebase or a resume rather than a message,
+and agents read files by excerpts and filter test output to the failures.
 
 ### One review run gates sensitive merges
 

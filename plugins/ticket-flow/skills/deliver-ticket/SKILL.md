@@ -170,9 +170,17 @@ call goes through.
   becomes « BLOQUÉ » if the rest of the ticket makes no sense without it.
   A security box (`sécurité` ticket, review box) that cannot be done is said
   in the report before the merge, never discovered after it.
-- Keep your context light: read excerpts, not whole files; never print long
-  outputs (`tail`, `grep`). If the ticket turns out bigger than its size, stop
-  cleanly and propose a split rather than pushing through.
+- Keep your context light: every call re-reads it, so what enters early is
+  paid again at each later call. Read excerpts (`sed -n` or Read with offset
+  and limit, 150 lines at most), never `cat` a whole file over 200 lines,
+  never re-read a passage already read. Test and build output filtered to the
+  failures and the summary line (`2>&1 | tail -30`, or the project's
+  failures-only option). `git diff --stat` first, then one file's diff if
+  needed, never the whole diff. If the ticket turns out bigger than its size
+  (about 120 tool calls, or far more code than its files suggested), stop on
+  the last green commit rather than pushing through: what is done stands
+  alone → deliver it with the rest as « reste » (step 8, outcome 3), else
+  propose a split.
 
 ### Processes you start
 

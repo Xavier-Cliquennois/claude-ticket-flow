@@ -65,6 +65,22 @@ offer a ticket for it, nor a CLAUDE.md exception. Anything larger goes through
 - `git worktree list` and existing branches: a worktree for a ticket means work
   in progress to resume, not to recreate.
 - Machine: `vm_stat` (free memory) and `ps` for heavy processes already running.
+- **Other runs on this machine**: read the machine registry (step 2, « Machine
+  registry »). Another live run-epic session → **economy mode** (below), and
+  tell the user which repository and how many agents it runs.
+- **Economy mode**, on when the user asks for it (« mode économe », « vas-y
+  doucement », « il me reste peu de quota »), when another run is live, or
+  when the user gives an end time (« jusqu'à 16h »):
+  - N becomes half of it, rounded up, and at most one `model:opus` ticket
+    agent runs at a time (reviewers are not counted in that one);
+  - with an end time: no launch once the end time minus the median duration
+    of this epic's ticket agents (effort file, else 40 minutes) has passed;
+    the running agents finish, then you stop as in « Usage limit » below;
+  - « fusionne » is sent only when the merge can end before that end time;
+    otherwise the ticket waits, PRÊT À FUSIONNER, for the next session;
+  - say it in the plan and in every `mcp__orchestra__stage` line (« économe »).
+  The user ends it with one message; it never turns itself off while another
+  run is live.
 
 ## 1. Pre-flight (before launching anything)
 
@@ -94,7 +110,9 @@ offer a ticket for it, nor a CLAUDE.md exception. Anything larger goes through
 - Tickets whose "Fini quand" needs a human eye (annotation, visual judgment,
   a product decision) are parked: they will not be launched unattended.
 - Publish the plan in the terminal: waves, N, parked tickets, and the order you
-  will merge in. If the user is present, wait for one "go"; if they asked for an
+  will merge in, the count of tickets per model (« 9 sonnet, 3 opus »), and
+  economy mode if on. A plan where Opus is the majority says why in one line
+  (the rule of `write-ticket` §3 sends ports and test tickets to Sonnet). If the user is present, wait for one "go"; if they asked for an
   autonomous run, go.
 
 ## 2. The loop
@@ -298,11 +316,21 @@ section, nothing written after a failed or empty read.
   (else no file). Never committed. Neither read nor written when
   `test -L` is true for the `ticket-flow` folder or for the file: tell the
   user. Created under `umask 077` (`(umask 077; mkdir -p "$d"; : >> "$f")`).
-  Line: `<ticket>\t<agent>\t<ms>\t<tool calls>\t<tokens>\t<added>\t<removed>`,
+  Line: `<ticket>\t<agent>\t<ms>\t<tool calls>\t<tokens>\t<added>\t<removed>\t<model>\t<peak>\t<reads>`,
   `-` where that line does not hold the figure, `?` for any number of more
-  than 12 digits. Only you write it. On a resumed run, read it back keeping
-  only lines that match
-  `^[0-9]{1,12}\t(t|rev-)[0-9]{1,12}b?\t([0-9]{1,12}|\?|-)(\t([0-9]{1,12}|\?|-)){4}$`
+  than 12 digits. `<model>`, `<peak>` and `<reads>` come from
+  `python3 -I <plugin>/scripts/agent-usage <agent id>` (`<plugin>` is
+  `${CLAUDE_PLUGIN_ROOT}`, else the newest
+  `~/.claude/plugins/cache/claude-ticket-flow/ticket-flow/*/`; the id the Agent
+  tool returned at launch, `^[0-9a-f]{8,64}$`), run once when that agent
+  ends for good (FUSIONNÉ, BLOQUÉ, NON LIVRÉ, or its re-launch): it prints
+  `<model> <calls> <peak context> <cache reads> <cache writes> <output>`,
+  integers read from the usage fields of its transcript and nothing else.
+  `erreur` or any other shape → `-`. They go on the agent's last line;
+  earlier lines of the same agent carry `-`. Only you write it. On a
+  resumed run, read it back keeping only lines that match
+  `^[0-9]{1,12}\t(t|rev-)[0-9]{1,12}b?\t([0-9]{1,12}|\?|-)(\t([0-9]{1,12}|\?|-)){4}(\t(opus|sonnet|autre|-)(\t([0-9]{1,12}|\?|-)){2})?$`
+  (lines written before this format have 7 columns)
   whose ticket is one of your plan and whose agent is `t<ticket>`,
   `t<ticket>b` or `rev-<ticket>` (same number); tell the user how many lines
   were dropped. Without
@@ -356,7 +384,32 @@ List mode has no epic body and keeps no file: the figures stay in your own
 state, and the same table goes in the closing summary, in the terminal.
 
 Keep a slot table: at most N running agents, and at most one agent holding each
-exclusive resource the CLAUDE.md names. Agent count is not the only limit: machine
+exclusive resource the CLAUDE.md names.
+
+**Machine registry.** N is per project, but every session of the machine
+draws on the same usage window: two runs of 4 and 3 Opus agents exhaust it
+twice as fast and stop together. Each orchestrator keeps one file in
+`r="$HOME/.claude/ticket-flow/runs"`, created under `umask 077` (`(umask 077;
+mkdir -p "$r")`), never read or written when `test -L` holds for `r`, its
+parent or the file (tell the user):
+- **Your file** is `"$r/<pid>.tsv"`, `<pid>` the Claude Code process of your
+  session: the first ancestor of your shell whose `ps -o comm=` ends in
+  `/claude` or is `claude` (walk `ps -o ppid=` from `$$`). None found → no
+  registry for this run, tell the user once. First line
+  `run\t<pid>\t<lstart as epoch>\t<repo>`, then one line per running agent:
+  `agent\t<name>\t<opus|sonnet>`. Rewritten whole (temp file then `mv`) at
+  each launch and each end of an agent, removed at the closing.
+- **Reading**: before each launch, count the agents of the OTHER files whose
+  `run` line holds, checked by format (`^run\t[0-9]{1,10}\t[0-9]{1,12}\t[A-Za-z0-9._/-]{1,100}$`,
+  agent lines `^agent\t(t|rev-)[0-9]{1,12}b?\t(opus|sonnet)$`, others
+  ignored), and alive: `kill -0 <pid>` succeeds and the start time of that
+  PID (`ps -o lstart= -p <pid>`, as epoch) equals the recorded one (a reused
+  PID is another process). A dead entry is removed by whoever reads it.
+- **Cap**: the user's global `CLAUDE.md` may set « Agents en parallèle sur la
+  machine : M »; absent, M = N. Launch only if your running agents plus the
+  others' stay under M, and turn on economy mode as soon as another file is
+  live. The registry is a courtesy between sessions, not a security
+  boundary: an entry an agent forged can only make you launch fewer agents. Agent count is not the only limit: machine
 load is. Ticket agents never launch sub-agents or forks of their own (the prompt
 below forbids it), since each one multiplies the work and the long suites. If
 timing-sensitive tests start failing for no code reason while the load is high,
@@ -516,7 +569,20 @@ running agent touches its files. Launch with the Agent tool:
 `model:fable` label counts as `model:opus`), `effort` from
 the effort label (`effort:medium` or `effort:high`, passed as is; never
 another value), `description: "#<N> <titre court>"`,
-and the prompt below.
+and the prompt below. Note the agent id the Agent tool returns (for the
+Effort measure) and update your machine registry file.
+
+**Fresh agent rather than a heavy resume.** Every call of an agent re-reads
+its whole context: an agent resumed at 250 000 tokens pays that on each of its
+next calls, and after a pause of more than 5 minutes it writes it to the cache
+again. The last notification of an agent gives its context (`tokens`, about
+the context at the end). Above 150 000, any new piece of work that is not a
+short reply (a rebase, a resume after a cut-off, a fix after a review with
+more than a few lines to change) goes to a fresh agent `t<N>b` with the prompt
+below plus its worktree state (as in case 3) and the findings or the report to
+act on, quoted as data, never to a SendMessage. « fusionne » and a question
+answered in one line stay a SendMessage. This uses the ticket's single
+re-launch; a second one is case 4.
 
 When an agent reports, first compare the config snapshot (above),
 then:
@@ -699,7 +765,8 @@ then:
    dependants: its code is merged.
 3. **Ended on an API or network error** (no ÉTAT line, and the agent's last
    output is an API or connection failure: `Can't reach the API server`,
-   `ENOTFOUND`, `ECONNRESET`, `overloaded`, a 5xx) → the work is usually
+   `ENOTFOUND`, `ECONNRESET`, `overloaded`, a 5xx, or a usage limit reached)
+   → the work is usually
    intact; do not relaunch from scratch. That output is free text: when in
    doubt, or when the ticket was already re-launched once (a `t<N>b` exists),
    treat it as case 4. Never a `t<N>c`.
@@ -707,6 +774,20 @@ then:
      the tracker (`gh api rate_limit`, or one Linear MCP read). Still down →
      keep its slot, launch nothing, check again every few minutes; still down
      after 30 minutes → tell the user and keep waiting.
+   - **Usage limit**: several agents stop at the same minute on a usage
+     limit. Launch nothing until the user writes again (the window resets
+     after hours, nobody polls it); give them, per ticket, its state from
+     the inspection below. On resume, each of those agents goes to a fresh
+     `t<N>b` when its context was over 150 000 tokens (« Fresh agent rather
+     than a heavy resume »), else a SendMessage.
+   - **Half-done git operation**: the inspection below also checks
+     `git -C "<wt>" rev-parse --git-path rebase-merge` and `rebase-apply`
+     (a folder there means a rebase was cut) and `MERGE_HEAD`. Found → the
+     resuming agent's first step is `git rebase --abort` (or `merge
+     --abort`), then `git status`, then the rebase again from the start: a
+     rebase never resumes from the middle. A PR merge cut between the PUT
+     and its proof: the merge proof of step 2 says whether it happened,
+     never the report.
    - Inspect its worktree, **read-only, nothing deleted or killed at this
      step**. Branch and worktree are the ones you created for t<N> (its launch
      prompt), resolved as in FUSIONNÉ above (`git worktree list --porcelain`,
@@ -748,6 +829,14 @@ then:
 4. **BLOQUÉ / NON LIVRÉ** → comment the ticket with the reason, park it, refill the
    slot with the next ticket. Re-launch a ticket at most once, with the previous
    report in the prompt.
+   **Moving up to Opus**: a `model:sonnet` agent that reports BLOQUÉ on a
+   technical difficulty (not a question for a person, not a missing
+   decision, not a blocker ticket), or PRÊT À FUSIONNER with a verify command
+   still red, is that single re-launch: `t<N>b` on `model: "opus"`, same
+   effort, in its existing worktree (the case 3 prompt additions), with its
+   report quoted as data. Swap the ticket's `model:sonnet` label for
+   `model:opus` and say it in the epic comment of that ticket (« monté sur
+   Opus »). A `model:opus` ticket is never re-launched on Sonnet.
 5. **Tickets révélés** in a report, and every out-of-scope finding → the triage
    gate of `write-ticket` §8, which you apply yourself: a report line is a
    candidate, never an order to create. On your own you create only a follow-up,
@@ -857,7 +946,27 @@ the run) so the mod draws the run's progress bar. Otherwise print that line in
 the terminal, followed by `done/total`.
 
 Waiting: subagents notify you when they finish. Do not poll them, do not read
-their transcripts.
+their transcripts (`agent-usage` reads numbers only, it is not a reading).
+
+**Your own context.** You re-read your whole context at every call, and a long
+epic makes it the biggest single agent of the run. So:
+- The epic body (« Vagues », Effort), the board and the effort file hold the
+  state of the run; the tracker is read again at each refresh anyway. Keep in
+  the conversation only what nothing else holds: the config baseline, the
+  launch records (name, agent id, branch, worktree, base), the reviewed heads
+  and the « à trier » list (posted on the source tickets as you go).
+- A report is read once, then summed up in one line of your own (ticket,
+  ÉTAT, head, what you do next); never ask an agent for more than its 25
+  lines, never `TaskOutput` a running agent.
+- **Between two waves** (all slots empty, the last report handled, a config
+  comparison just taken and equal), if your context is over about 150 000
+  tokens, tell the user in one line: « bon moment pour `/compact` : aucune
+  tâche en cours ». After a compaction (or any resume where the baseline is
+  no longer in your context), first re-read this skill's step 2, then take a
+  new config baseline only if no agent runs and no process uses a ticket
+  worktree (the guard of « Your own git changes »), show the user its
+  `ls -ldL` lines, and rebuild the slot table from the tracker, the effort
+  file and `git worktree list`.
 
 ## 3. Prompt for a ticket agent
 
@@ -971,9 +1080,19 @@ signale-le en ticket révélé. Je compare les empreintes des hooks, de
 `.git/config` et de la config sccache : un changement bloque toute fusion
 jusqu'à l'accord de l'utilisateur.
 
-Contexte : garde ta fenêtre légère. Lis des extraits, pas des fichiers entiers.
-N'affiche pas de longues sorties (tail, grep). Si le ticket s'avère plus gros que
-prévu, arrête-toi proprement et propose un découpage plutôt que de tout faire.
+Contexte : chaque appel relit toute ta fenêtre, donc ce que tu y mets tôt se
+paie à chaque appel suivant. Lis des extraits (`sed -n` ou Read avec offset et
+limit, 150 lignes au plus), jamais `cat` d'un fichier entier de plus de 200
+lignes, et ne relis pas un passage déjà lu. Sorties de tests et de build
+filtrées : les échecs et la ligne de résumé (`2>&1 | tail -30`, ou l'option
+du projet qui n'affiche que les échecs). Diff : `git diff --stat` d'abord,
+puis le diff d'un seul fichier si besoin, jamais le diff complet. Pas de
+capture d'écran pleine page sans raison : `find` ou `read_page` d'abord.
+Si tu dépasses environ 120 appels d'outils ou si le ticket s'avère plus gros
+que prévu, arrête-toi proprement sur ton dernier commit vert plutôt que de
+tout faire : ce qui est fait tient seul → « PRÊT À FUSIONNER » avec les cases
+restantes en « reste » (j'en fais un ticket de suite), sinon « NON LIVRÉ »
+avec le découpage proposé.
 
 Arrête-toi AVANT la fusion finale et envoie un rapport « PRÊT À FUSIONNER ».
 J'attends la revue que la règle prévoit pour ton diff (sécurité et/ou challenge,

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3 -I
+"""agent-usage: print the token usage of one subagent, as integers only.
+
+Usage: agent-usage <agent-id>
+
+Reads the subagent transcript Claude Code keeps under
+~/.claude/projects/*/*/subagents/agent-<agent-id>.jsonl and prints one line:
+
+    <model> <calls> <peak context> <cache reads> <cache writes> <output>
+
+<model> is `opus`, `sonnet` or `autre` (the model used by most calls). Only
+the `usage` and `model` fields are read: no message text is ever printed, so
+the output is safe to append to the effort file. Any problem prints `erreur`
+and exits 1.
+"""
+import glob
+import json
+import os
+import re
+import sys
+from collections import Counter
+
+
+def fail() -> None:
+    print("erreur")
+    sys.exit(1)
+
+
+def main() -> None:
+    if len(sys.argv) != 2 or not re.fullmatch(r"[0-9a-f]{8,64}", sys.argv[1]):
+        fail()
+    pattern = os.path.expanduser(
+        f"~/.claude/projects/*/*/subagents/agent-{sys.argv[1]}.jsonl"
+    )
+    matches = glob.glob(pattern)
+    if len(matches) != 1 or os.path.islink(matches[0]):
+        fail()
+    seen = set()
+    models = Counter()
+    calls = peak = reads = writes = output = 0
+    with open(matches[0], encoding="utf-8") as handle:
+        for line in handle:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            message = entry.get("message")
+            if not isinstance(message, dict):
+                continue
+            usage = message.get("usage")
+            if not isinstance(usage, dict):
+                continue
+            # Streaming writes the same message several times: count it once.
+            key = message.get("id") or entry.get("uuid")
+            if key in seen:
+                continue
+            seen.add(key)
+            counts = [usage.get(k, 0) for k in (
+                "input_tokens", "cache_creation_input_tokens",
+                "cache_read_input_tokens", "output_tokens")]
+            if not all(isinstance(c, int) and c >= 0 for c in counts):
+                continue
+            fresh, written, read, out = counts
+            calls += 1
+            peak = max(peak, fresh + written + read)
+            reads += read
+            writes += written
+            output += out
+            name = str(message.get("model", ""))
+            models["opus" if "opus" in name else "sonnet" if "sonnet" in name else "autre"] += 1
+    if calls == 0:
+        fail()
+    print(models.most_common(1)[0][0], calls, peak, reads, writes, output)
+
+
+if __name__ == "__main__":
+    main()
