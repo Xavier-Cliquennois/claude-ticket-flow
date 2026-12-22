@@ -1,5 +1,5 @@
 #!/usr/bin/env python3 -I
-"""agent-usage: print the token usage of one subagent, as integers only.
+"""agent-usage: print the model and token usage of one subagent.
 
 Usage: agent-usage <agent-id>
 
@@ -8,8 +8,8 @@ Reads the subagent transcript Claude Code keeps under
 
     <model> <calls> <peak context> <cache reads> <cache writes> <output>
 
-<model> is `opus`, `sonnet` or `autre` (the model used by most calls). Only
-the `usage` and `model` fields are read: no message text is ever printed, so
+<model> is the model used by most calls: `opus` or `sonnet` with its version
+(`opus-5.6`), or `autre`. The other fields are integers. Only the `usage` and `model` fields are read: no message text is ever printed, so
 the output is safe to append to the effort file. Any problem prints `erreur`
 and exits 1.
 """
@@ -24,6 +24,17 @@ from collections import Counter
 def fail() -> None:
     print("erreur")
     sys.exit(1)
+
+
+def model_label(name: str) -> str:
+    """Turn "claude-opus-5-6" into "opus-5.6"; ignore a date suffix."""
+    match = re.search(r"(opus|sonnet)(?:-(\d{1,2})(?:-(\d{1,2}))?(?!\d))?", name)
+    if match is None:
+        return "autre"
+    family, major, minor = match.groups()
+    if major is None:
+        return family
+    return f"{family}-{major}.{minor}" if minor else f"{family}-{major}"
 
 
 def main() -> None:
@@ -66,8 +77,7 @@ def main() -> None:
             reads += read
             writes += written
             output += out
-            name = str(message.get("model", ""))
-            models["opus" if "opus" in name else "sonnet" if "sonnet" in name else "autre"] += 1
+            models[model_label(str(message.get("model", "")))] += 1
     if calls == 0:
         fail()
     print(models.most_common(1)[0][0], calls, peak, reads, writes, output)

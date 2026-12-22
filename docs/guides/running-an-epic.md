@@ -2,7 +2,7 @@
 
 What happens, step by step, when `run-epic` runs an epic, and what you see.
 
-> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
+> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
 
 ## Start it
 

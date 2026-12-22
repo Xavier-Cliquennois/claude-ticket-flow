@@ -2,7 +2,7 @@
 
 What the ticket-flow method is, and why each of its rules exists.
 
-> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
+> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
 
 ## The idea in one paragraph
 
@@ -63,15 +63,15 @@ always means « only a check is left ».
 ### A model and an effort label on every ticket
 
 `model:sonnet` by default: when a command proves the ticket is done (tests,
-parity, a script). `model:opus` when the agent has to choose between options
-the ticket does not settle, or when the result is judged rather than measured
+parity, a script). `model:opus` when the agent has to make a product or
+architecture choice the ticket does not settle, or when the result is judged rather than measured
 (design, an investigation, a diagnosis, concurrency, a data migration). A
 Sonnet agent that gets stuck is re-launched once on Opus.
 Fable is not used by the workflow: a costly choice stays `model:opus`, with
 `effort:high` and a `challenger` where a false « done » would be plausible.
 
 `effort:medium` for most tickets, `effort:high` when correctness matters
-more than time and the checks would not show it; there is no other level. `run-epic` launches each agent on
+more than time and the checks would not show it, always with `model:opus`; there is no other level. `run-epic` launches each agent on
 the model and the effort its ticket names. How to choose:
 [tickets-and-labels.md](reference/tickets-and-labels.md#choosing-the-model-the-effort-and-the-challenger).
 

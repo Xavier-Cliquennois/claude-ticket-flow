@@ -22,11 +22,11 @@ published, and on demand with `/orchestra`:
 EN COURS · 2 ───────────────────────────────────────────────────────
 
  ▄▄▄▄▄▄  t488 XAV-488 bouton relancer le paiement             4 min
-▄██████▄ ctx ██░░░░░░░░ 18 % · sonnet 5.5 · medium
+▄██████▄ ctx ██░░░░░░░░ 18 % · sonnet 5.6 · medium
  █▀██▀█  ⏵ Type-check the app · 18 s
 
  ▄▄▄▄▄▄  t487 XAV-487 export CSV des commandes               12 min
-▄██████▄ ctx ███░░░░░░░ 34 % · opus 5.5 · high
+▄██████▄ ctx ███░░░░░░░ 34 % · opus 5.6 · high
  █▀██▀█  ◆ écriture export.ts  ‹ lecture orders.ts
 
 ▸ COMMANDES · 3 en cours ───────────────────────────────────────────
@@ -61,7 +61,7 @@ goes from light to deep orange.
   SVG on the desktop; it walks while the agent runs. Then: name (in its
   colour), task and duration; a **context gauge** (green under 30 %, yellow
   from 30 %, red from 40 %), the **model and effort** of its latest request
-  (`opus 5.5 · high`) and compactions; and, while the agent runs a command,
+  (`opus 5.6 · high`) and compactions; and, while the agent runs a command,
   that command and how long it has run, otherwise its **latest steps**, newest
   first: the newest in full with its kind in colour (`◆ écriture export.ts`),
   the two before it dim. Kinds: commande, lecture, écriture, recherche, web,

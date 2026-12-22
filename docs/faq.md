@@ -37,9 +37,10 @@ Lower the max parallel agents in `CLAUDE.md`, name heavy commands as exclusive
 resources, and limit test workers in the verify commands.
 
 **Which model and effort should a ticket get?**
-Two questions: does the agent have to choose something the ticket does not
-settle (no → `model:sonnet`, yes → `model:opus`). Fable is never used. Then
-`effort:high` when correctness matters more than time, else `effort:medium`. Details and
+Two questions. Can a command prove the ticket is done, with no product or
+architecture choice left open (yes → `model:sonnet`, no → `model:opus`)? Fable
+is never used. Then `effort:high`, on Opus, when correctness matters more than
+time and the checks would not show it, else `effort:medium`. Details and
 examples: [choosing the model, the effort and the
 challenger](reference/tickets-and-labels.md#choosing-the-model-the-effort-and-the-challenger).
 

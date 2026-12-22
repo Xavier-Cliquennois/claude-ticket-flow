@@ -3,7 +3,7 @@
 What each piece of the `ticket-flow` plugin does, when it triggers, and what it
 produces.
 
-> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
+> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
 
 Skills trigger two ways: by their slash command (`/ticket-flow:<name>`) or when
 Claude recognises the request from the skill's description (the trigger
@@ -82,10 +82,10 @@ this", the triage of what a delivery revealed
    ticket becomes a short investigation ticket.
 2. **Size gate**: scores the ticket and splits it if too big
    ([details](tickets-and-labels.md#the-size-gate)).
-3. **Model and effort labels**: `model:sonnet` if the ticket settles what to
-   do, `model:opus` if the agent must choose between options it does not
-   settle (Fable is never used); then
-   `effort:medium` or `effort:high` (correctness over time)
+3. **Model and effort labels**: `model:sonnet` if a command proves the
+   ticket is done, `model:opus` if the agent must make a product or
+   architecture choice or the result is judged (Fable is never used); then
+   `effort:medium`, or `effort:high` on Opus (correctness over time)
    ([details](tickets-and-labels.md#choosing-the-model-the-effort-and-the-challenger)).
 4. **Template**: child ticket, epic ([templates](tickets-and-labels.md#templates)),
    or follow-up « suite de #N » for what a merged ticket left undone: its
@@ -334,8 +334,8 @@ Key behaviours:
   API (PR number from its own REST merge proof of the branch it created) or, for
   a local merge, from `git diff --numstat` over the range that merge added.
   When an agent ends, the plugin's `scripts/agent-usage <agent id>` adds its
-  model, peak context and cache reads, integers read from the usage fields of
-  its transcript (no message text).
+  model with its version (`opus-5.6`), peak context and cache reads, read from
+  the model and usage fields of its transcript (no message text).
   The figures are kept in `<git common dir>/ticket-flow/effort-<E>.tsv`
   (`<E>` checked as an integer, created under `umask 077`, never committed,
   refused if the folder or file is a symlink, re-validated line by line on a
@@ -382,8 +382,13 @@ Next: closed | to validate (what to check, how, who) | left: per point, the box,
 Revealed tickets: one per line: what, files, the epic box or ticket it blocks, or "blocks nothing"
 Fixed in place: none | one per line: commit, file, the defect, its test
 Fixes for main: none | hash of the fix(...) commit, the bug, the test failing without it
+Assumptions and changes not asked for: none | one per line
 Risks / what I could not verify:
 ```
+
+About 25 lines, but the limit never drops a fact: the agent goes over it rather
+than omit a change, a failed or skipped check, an assumption or something it did
+not read or test.
 
 (The prompt itself is in French; the agent answers in the user's language.)
 

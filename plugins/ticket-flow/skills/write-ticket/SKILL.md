@@ -44,7 +44,8 @@ calls costs about 1.6 times two agents of 60. Measured on real epics: about
 over 200 000 tokens. Estimate the lines from the files named (`wc -l` of the
 code to port or read, the size of a similar past change). When the epic has an
 effort file (`run-epic` §2, « Effort sub-section »), its `calls` and `added`
-columns recalibrate the row: a domain whose tickets went over 80 calls splits
+columns recalibrate the row (lines of the model version in use only, when the
+file names it): a domain whose tickets went over 80 calls splits
 its next tickets smaller.
 
 How to split, in this order of preference:
@@ -72,15 +73,19 @@ its agent with exactly those.
 Model, by the question "can a command prove the ticket is done?":
 - Yes → `model:sonnet`, the default: every « Fini quand » box that is not a
   human check is proved by a command (tests, a parity check against the
-  existing code, a script), and the ticket names the files and says what to
-  do. A port at parity, tests to write, a bounded change, a mechanical
-  sweep, a11y/i18n/style fixes checked in the DOM. Sonnet costs half of Opus
-  for every token; a wrong turn shows up as a red check, not as a hidden flaw.
-- No → `model:opus`: the agent must choose between options the ticket does
-  not settle, or the result is judged rather than measured. Design (a format,
-  a protocol, an API, the foundation other tickets copy), an investigation or
-  a diagnosis, an intermittent or concurrency bug, the design of a security
-  mechanism, a migration of real data.
+  existing code, a script), and the ticket names the files and the result
+  expected. A port at parity, tests to write, a bounded change, a mechanical
+  sweep, a11y/i18n/style fixes checked in the DOM, a bug that a test
+  reproduces every time. Small implementation choices left to the agent (a
+  helper's shape, where a function goes, which existing component to reuse)
+  do not call for Opus. Sonnet costs half of Opus for every token; a wrong
+  turn shows up as a red check, not as a hidden flaw.
+- No → `model:opus`: the agent must make a product or architecture choice the
+  ticket does not settle, or the result is judged rather than measured. Design
+  (a format, a protocol, an API, the foundation other tickets copy), an
+  investigation or a diagnosis with no test that reproduces the problem, an
+  intermittent or concurrency bug, the design of a security mechanism, a
+  migration of real data.
 
 In doubt between the two, ask « which box would a command not catch? »: none
 → `model:sonnet`. A `sécurité` ticket that ports or tests an existing
@@ -103,8 +108,12 @@ Effort, only two levels (no other value exists):
   High effort means more thinking, and the thinking stays in the agent's
   context for the rest of its run: it is paid again at every call.
 
-Raise the effort before the model on a ticket whose oracle is clear; an
-`opus` / `effort:high` ticket covers the hard cases.
+Raise the model before the effort: a `model:sonnet` ticket stays at
+`effort:medium`, and one that looks too hard for it becomes `model:opus` /
+`effort:medium`. A ticket that calls for `effort:high` is `model:opus`. (On
+version 5.6, Opus at medium scores above Sonnet at its highest effort on
+Anthropic's coding benchmark, FrontierCode.) An older ticket already labelled
+`model:sonnet` / `effort:high` runs as labelled.
 
 Review gate (decided twice: when the ticket is written, from what it will
 change, and again before the merge, from the real diff

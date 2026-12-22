@@ -3,7 +3,7 @@
 The per-project settings every ticket-flow skill reads, field by field, with
 examples.
 
-> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
+> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
 
 `setup-project` writes this section; you can also edit it by hand. Its first
 line under the heading is a template marker, `<!-- ticket-flow workflow: 9 -->`:

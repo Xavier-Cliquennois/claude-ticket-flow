@@ -3,7 +3,7 @@
 The ticket and epic templates, the standard labels, and how `write-ticket`
 decides a ticket is too big and splits it.
 
-> Up to date as of 2026-12-06 (ticket-flow 0.19.0).
+> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
 
 ## The size gate
 
@@ -55,7 +55,7 @@ labels are never renamed or recolored.
 | Label | Meaning |
 |---|---|
 | `model:sonnet` | The default: a command proves the ticket is done (tests, parity, a script) |
-| `model:opus` | Design, investigation or diagnosis, concurrency, the design of a security mechanism, a data migration: a result judged rather than measured |
+| `model:opus` | Design, investigation or diagnosis with no test that reproduces the problem, concurrency, the design of a security mechanism, a data migration: a result judged rather than measured |
 | `effort:medium` | The agent runs at effort `medium`: most tickets |
 | `effort:high` | Correctness the checks would not show: a `sécurité` ticket that designs or changes a mechanism, data migration, concurrency, public API, a bug already missed once (the agent runs at `high`) |
 | `challenger` | Before the merge, the challenge mode of the `reviewer` agent re-proves the "done when" boxes instead of trusting the delivery report. Only on a ticket with no security review where a false "done" is plausible and costly: a box proved by a judgment, `model:opus` changing code behaviour, data migration, concurrency, public API. A `sécurité` ticket gets it only on request. Never on docs, tests only, config values, renames, or a `taille:S` ticket whose boxes are all commands |
@@ -88,8 +88,8 @@ flowchart TD
 
 | Model | For | Examples |
 |---|---|---|
-| `model:sonnet` (Claude Sonnet 5.5) | Every box that is not a human check is proved by a command, and the ticket says what to do | A port at parity, tests to write, a bounded change, a rename across an area, a11y/i18n/style fixes checked in the DOM |
-| `model:opus` (Claude Opus 5.5) | The agent decides something the ticket leaves open, or the result is judged rather than measured | A design or product choice, an investigation, a diagnosis, a concurrency bug, a security mechanism to design, a data migration |
+| `model:sonnet` (Claude Sonnet 5.6) | Every box that is not a human check is proved by a command, and the ticket says what result is expected; small implementation choices are fine | A port at parity, tests to write, a bounded change, a rename across an area, a11y/i18n/style fixes checked in the DOM, a bug a test reproduces every time |
+| `model:opus` (Claude Opus 5.6) | The agent makes a product or architecture choice the ticket leaves open, or the result is judged rather than measured | A design or product choice, an investigation, a diagnosis with no reproducing test, a concurrency bug, a security mechanism to design, a data migration |
 
 Sonnet costs half of Opus for every token, and a wrong turn on a ticket with a
 clear oracle shows up as a red check. In doubt, ask « which box would a
@@ -116,8 +116,14 @@ legacy `model:fable` label on an old ticket is read as `model:opus`.
 The label is the exact effort passed to the agent, whatever the model: no
 other level is ever used. High effort means more thinking, and the thinking
 stays in the agent's context for the rest of its run, paid again at every
-call. Raise the effort before the model on a ticket whose oracle is clear;
-`opus` at `effort:high` covers the hard cases.
+call.
+
+**Raise the model before the effort**: a `model:sonnet` ticket stays at
+`effort:medium`; too hard for it, it becomes `model:opus` / `effort:medium`,
+and a ticket that calls for `effort:high` is `model:opus`. On version 5.6,
+Opus at medium (56 %) scores above Sonnet at its highest effort (52 %) on
+FrontierCode, the coding benchmark of
+[Anthropic's announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6).
 
 ### Reviews: only where they can catch something
 

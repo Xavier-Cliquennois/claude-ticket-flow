@@ -333,7 +333,11 @@ shows it live:
 
 ## 9. Report
 
-25 lines at most:
+About 25 lines, routine steps left out. The limit never drops a fact: go over
+it rather than omit a change you made (one the ticket did not ask for
+included), a check that failed or was not run, an assumption you made where
+the ticket was unclear, or something you did not read or test. State as fact
+only what a command or a file showed you.
 
 ```
 ÉTAT : PRÊT À FUSIONNER | FUSIONNÉ | BLOQUÉ | NON LIVRÉ
@@ -345,6 +349,7 @@ Doc : mise à jour (fichiers) | aucune concernée
 Suite : fermé | à valider (quoi vérifier, comment, qui) | reste : par point, la case, quoi, pourquoi pas maintenant, ce qu'il faudrait
 Tickets révélés : un par ligne : quoi, fichiers, la case de l'épic ou le ticket qu'il bloque, ou « aucun blocage »
 Corrigé sur place : aucun | un par ligne : commit, fichier, le défaut, son test
+Hypothèses et changements non demandés : aucun | un par ligne
 Risques / ce que je n'ai pas pu vérifier :
 ```
 
