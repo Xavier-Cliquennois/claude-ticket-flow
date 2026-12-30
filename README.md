@@ -11,9 +11,10 @@ Claude Code the skills to follow it:
 - **project brainstorming** grounded in the code, the tickets and the history;
 - **a live view** of the orchestrator and of each agent (the optional `orchestra` mod).
 
-It works with GitHub issues, GitHub Projects boards and Linear.
+It works with GitHub issues, GitHub Projects boards and Linear, on your computer,
+in a [cloud session or in a Claude Project](docs/guides/running-in-the-cloud.md).
 
-> Up to date as of 2026-12-22 (`ticket-flow` 0.20.0, `orchestra` 0.6.1), tested with Claude Code 2.1.355.
+> Up to date as of 2026-12-30 (`ticket-flow` 0.21.0, `orchestra` 0.6.1), tested with Claude Code 2.1.358.
 
 ## Install
 
@@ -74,6 +75,7 @@ flowchart LR
 - [Concepts](docs/concepts.md): the method and why each rule exists.
 - [Getting started](docs/guides/getting-started.md): install, set up a project, first ticket.
 - [Running an epic](docs/guides/running-an-epic.md): what `run-epic` does, step by step.
+- [Running in the cloud](docs/guides/running-in-the-cloud.md): cloud sessions, Claude Projects, tickets that stay on your computer.
 - [Skills and agent reference](docs/reference/skills.md)
 - [The `## Workflow` section of CLAUDE.md](docs/reference/workflow-section.md)
 - [Tickets, labels and the size gate](docs/reference/tickets-and-labels.md)

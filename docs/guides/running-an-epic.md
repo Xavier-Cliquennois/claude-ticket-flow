@@ -2,7 +2,11 @@
 
 What happens, step by step, when `run-epic` runs an epic, and what you see.
 
-> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
+
+This page describes a run on your computer. In a Claude Project, one thread per
+ticket replaces the background agents, and a single cloud session runs one or two
+agents at most: see [running in the cloud](running-in-the-cloud.md).
 
 ## Start it
 

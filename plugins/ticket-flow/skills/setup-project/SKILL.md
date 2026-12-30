@@ -15,6 +15,11 @@ Never create, push or publish anything outward-facing (repo, labels, project)
 without the user's explicit yes in this run. Ask with AskUserQuestion, at most 4
 questions per call, and batch them.
 
+In a cloud session (`[ "${CLAUDE_CODE_REMOTE:-}" = true ]`), first read `cloud.md`
+in the folder of the `deliver-ticket` skill: use the REST equivalents of the
+commands below, skip boards, mise, Doppler and the build cache, and say that
+those are set up from the user's computer.
+
 ## 1. Inspect (read-only, no questions yet)
 
 Run these and keep the answers:
@@ -67,6 +72,18 @@ only what you could not infer:
   state the board lacks is "aucune" (offer to add the option, e.g. « À tester »).
   No board yet → offer `gh project create --owner <owner> --title <name>` and
   `gh project link <n> --owner <owner> --repo <owner>/<repo>`.
+- **Where the tickets run**: « sur mon ordinateur », « dans le cloud » or « les
+  deux ». Always ask when the CLAUDE.md has no `### Exécution` block; recommend
+  « les deux » only when a part of the project needs the computer. For « cloud »
+  or « les deux », also settle:
+  - what needs the computer (graphics card, device, data kept out of git, home
+    network): propose what the code shows, it becomes the rule of the `local` label;
+  - how many threads at once in a Claude Project (default 3);
+  - whether each merge from the cloud waits for the user's agreement (default: yes);
+  - what a fresh machine needs: the install command, and the NAMES of the
+    secrets, never their values.
+  A tracker other than GitHub issues works in the cloud only if its connector
+  is on for the user's claude.ai account: say so.
 - Merge flow: PR to the default branch / PR to `dev` then release PR /
   local `--no-ff` merge without PR. Propose what git history shows.
 - Max parallel agents for `run-epic` (default 3; lower if benches or CI share the
@@ -131,6 +148,16 @@ skill owns; never recolor or rename the user's existing labels). Standard set:
 | `taille:S` | `C2E0C6` | Moins d'une demi-journée humaine, 1 à 3 fichiers |
 | `taille:M` | `FEF2C0` | Une journée humaine au plus, une seule responsabilité |
 | `sécurité` | `B60205` | Touche auth, données d'un autre utilisateur, entrées non fiables ou secrets |
+
+Only when the tickets run in the cloud, wholly or partly (a cloud session cannot
+reach a board, so the ticket carries its own state):
+
+| Label | Color | Description |
+|---|---|---|
+| `local` | `5C4033` | Doit tourner sur l'ordinateur : carte graphique, appareil, données hors git |
+| `statut:en-cours` | `FDE68A` | Une session livre ce ticket |
+| `statut:a-valider` | `BFDBFE` | Fusionné, il reste une vérification à la main |
+| `statut:bloque` | `FECACA` | Bloqué ou mis de côté |
 
 Plus a type label if the repo has none (`bug`, `feature`, `amélioration`, `doc`):
 reuse GitHub's defaults when present. Keep project-specific taxonomies that
@@ -218,6 +245,9 @@ e.g. "Git", "Linear", "Vérifier avant de dire que c'est fini", and merge into i
 rather than duplicating). Fix stale pointers you found. Show the diff
 (`git diff CLAUDE.md`) and summarize it; do not commit unless asked.
 
+A project that runs only on the computer keeps one line in `### Exécution`
+(« Mode : sur l'ordinateur. »), so that the question is not asked again.
+
 The Workflow section, filled with the project's real values (delete lines that do
 not apply, never leave placeholders). Keep the `<!-- ticket-flow workflow: N -->`
 line right under the heading, with the number shown: the plugin's update band
@@ -226,7 +256,7 @@ section is older. Upgrading a section brings it to that number.
 
 ```markdown
 ## Workflow
-<!-- ticket-flow workflow: 9 -->
+<!-- ticket-flow workflow: 10 -->
 
 ### Tickets
 - Suivi : <GitHub issues de owner/repo | Linear, équipe X, projet Y>.
@@ -238,6 +268,13 @@ section is older. Upgrading a section brings it to that number.
 - Un ticket s'écrit avec le skill `write-ticket` : gabarit, labels, découpage.
 - Labels obligatoires : un type, `model:opus|sonnet`, `effort:medium|high` (rien d'autre), `taille:S|M` (L n'existe pas : on découpe). <labels propres au projet>
 - Un épic porte le label `epic`, ses enfants sont des sous-issues, et les blocages passent par des liens « bloqué par », pas par une section en prose.
+
+### Exécution
+- Mode : <sur l'ordinateur | dans le cloud | les deux>. Une session cloud se reconnaît à `CLAUDE_CODE_REMOTE=true` et suit le fichier `cloud.md` du skill `deliver-ticket` : pas de worktree, REST seulement, labels `statut:*` à la place du tableau, Playwright. <les deux : une session sur l'ordinateur tient aussi les labels `statut:*` à jour.>
+- Label `local`, à faire sur l'ordinateur : <ce qui en a besoin, ex. carte graphique, appareil branché, données hors git | aucun>.
+- Dans un projet Claude : un fil par ticket, **<N> fils à la fois au maximum**, un fil `local` compris.
+- Fusion depuis le cloud : <seulement après mon accord sur la PR | sans demander, une fois la revue passée>.
+- Machine neuve : `<commande d'installation | rien>`. Variables à définir dans l'environnement cloud (noms seulement) : <NOMS | aucune>.
 
 ### Environnement
 <!-- Keep this block only for what was approved; delete the lines that do not apply. -->
@@ -279,5 +316,11 @@ user's yes like everything else.
 ## 5. Finish
 
 List what was created, what changed in CLAUDE.md, and what is left to
-the user (commit, push, a decision they deferred). If `write-ticket`, `run-epic` or
+the user (commit, push, a decision they deferred). When tickets run in the
+cloud, that list includes: push the CLAUDE.md to the default branch (a cloud
+session reads it from there), add this plugin to their claude.ai account
+(claude.ai/customize/plugins, « Add marketplace »,
+`Xavier-Cliquennois/claude-ticket-flow`; plugins installed on the computer are
+not loaded in the cloud), put the install command in the setup script of the
+cloud environment and the secrets in its variables. If `write-ticket`, `run-epic` or
 the `reviewer` agent is missing, say so (they ship together in the `ticket-flow` plugin).

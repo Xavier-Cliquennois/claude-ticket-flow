@@ -2,7 +2,7 @@
 
 How to install the plugins, set up a project and write a first ticket.
 
-> Up to date as of 2026-11-10 (ticket-flow 0.11.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
 
 ## 1. Prerequisites
 
@@ -45,7 +45,8 @@ It works in this order and asks before changing anything:
 2. **Reports** what exists, what is missing, what is stale, and asks only what
    it could not infer: create a repository? GitHub issues, a Projects board or
    Linear? how the board's columns map to the five workflow states? merge flow?
-   maximum parallel agents?
+   maximum parallel agents? do the tickets run on your computer, in the cloud, or
+   both?
 3. **Creates what you approved**: labels (`model:opus`, `model:sonnet`,
    `effort:medium`, `effort:high`, `challenger`, `epic`,
    `taille:S`, `taille:M`, `sécurité`; see [labels](../reference/tickets-and-labels.md#labels)), a board, a repository.
@@ -84,6 +85,7 @@ tickets in the background, give the list to `run-epic`.
 ## 6. Next steps
 
 - [Running an epic](running-an-epic.md)
+- [Running in the cloud](running-in-the-cloud.md): cloud sessions and Claude Projects
 - [Brainstorm what to do next](../reference/skills.md#brainstorm):
   `/ticket-flow:brainstorm`
 - Open the agents pane during a run: `/orchestra`

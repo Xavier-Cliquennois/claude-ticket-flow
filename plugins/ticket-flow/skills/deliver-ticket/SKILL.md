@@ -1,13 +1,13 @@
 ---
 name: deliver-ticket
-description: Deliver one ticket (GitHub issue or Linear) end to end - read it with its comments, check it passes the size gate, open the worktree, build only its scope, verify, update docs in the same commit, gate the merge on one `reviewer` agent run when the diff touches a sensitive area (security mode) or the ticket is labelled `challenger` (challenge mode), skipping both on a docs-only diff, merge as the project's CLAUDE.md says, tick the "Fini quand" boxes with proof, move the board, triage revealed items. Runs in the current session, or as the procedure a run-epic ticket agent follows (agent mode, stops before merge). Use when the user says "fais le ticket 42", "livre le ticket", "attaque l'issue #42", "traite ABC-12", "corrige le bug du ticket N", or reports a human check done on a ticket in « à valider » ("j'ai testé #380, c'est bon").
+description: Deliver one ticket (GitHub issue or Linear) end to end - read it with its comments, check it passes the size gate, open the worktree, build only its scope, verify, update docs in the same commit, gate the merge on one `reviewer` agent run when the diff touches a sensitive area (security mode) or the ticket is labelled `challenger` (challenge mode), skipping both on a docs-only diff, merge as the project's CLAUDE.md says, tick the "Fini quand" boxes with proof, move the board, triage revealed items. Runs in the current session, or as the procedure a run-epic ticket agent follows (agent mode, stops before merge), on the user's computer or in a cloud session. Use when the user says "fais le ticket 42", "livre le ticket", "attaque l'issue #42", "traite ABC-12", "corrige le bug du ticket N", or reports a human check done on a ticket in « à valider » ("j'ai testé #380, c'est bon").
 ---
 
 # deliver-ticket
 
 One ticket, from reading to closing. Talk to the user in their language.
 
-Two modes:
+Three modes:
 - **Direct**: the user asked for this ticket in this session. You do every step,
   the security review and the merge included.
 - **Agent**: a `run-epic` prompt launched you as `t<N>`. The orchestrator runs
@@ -15,12 +15,24 @@ Two modes:
   FUSIONNER » report, wait for « fusionne », then do steps 7 and 8. The
   orchestrator's prompt wins where it says more (files owned by sibling agents,
   dedicated ports, locks).
+- **Thread** (« mode fil »): the coordinator of a Claude Project started this
+  whole session for one ticket. As direct mode, review included, except that
+  you rebase and run the full suite before the review, open the PR, and stop
+  before step 7 with a « PRÊT À FUSIONNER » report (reviewed SHA, current head
+  if it differs and why, PR number). You merge only on « fusionne <SHA> », with
+  no rebase and no commit after it: a refused merge is reported again with the
+  new head. In step 8, follow the agent mode lines (« reste » and revealed needs
+  are reported, you create no ticket).
 
 To run tickets in the background, several at once, use `run-epic` (an epic or a
 plain list of tickets), not this skill.
 
 ## 0. Read the frame
 
+- **Where this session runs**: `echo "${CLAUDE_CODE_REMOTE:-}"`. `true` → a cloud
+  session: read [cloud.md](cloud.md) in this skill's folder now, its rules
+  replace the ones below on worktree, board, pull request, browser and secrets.
+  Anything else → local: do not read it, nothing changes.
 - Project `CLAUDE.md`, section `## Workflow`: tracker, board and its status
   mapping, worktree and branch convention, verify commands, browser rule, review
   rule, merge flow, exclusive resources. **If it names a project delivery skill,
@@ -38,6 +50,9 @@ plain list of tickets), not this skill.
   `--paginate --jq`), `.../issues/$n/dependencies/blocked_by`, and `.parent_issue_url`
   from the first call; or the Linear MCP. Comments often change the scope.
 - An open blocker → stop and say which; do not start.
+- A `statut:en-cours` label → another session is delivering it, perhaps in the
+  cloud: tell the user and do not start, unless you are resuming that work.
+  Agent mode: skip this check, the orchestrator made it and may have set the label.
 - `git worktree list` and branches: a worktree or branch for this ticket is work
   in progress. Read its state (`git log`, `git status`, the last ticket
   comments) and resume it; never recreate it.
@@ -135,7 +150,10 @@ call goes through.
 
 - Board: move the ticket to « en cours » with the CLAUDE.md's `move-card`
   command (« Déplacer une carte »); without it, the `gh project` fallback in
-  `write-ticket` §6.
+  `write-ticket` §6. When the `### Exécution` block says « les deux », also set
+  the matching `statut:*` label over REST (table in [cloud.md](cloud.md),
+  « Status labels »), here and at each later board move: a cloud session cannot
+  read the board.
 - Worktree per the CLAUDE.md convention (default
   `git worktree add --no-track ../<repo>-<N> -b <type>/<N>-<slug>` (slug = title lowercased, every character outside
   `[a-z0-9]` becomes `-`) from the main branch,
@@ -321,6 +339,7 @@ shows it live:
   tick the box with their words as proof, comment, close, board → « fini »,
   epic node → ✅. A failed check is a bug on the ticket: say what failed in a
   comment, reopen the work (or a follow-up ticket if the code is merged).
+- A closed ticket keeps no `statut:*` label: remove the one it carries.
 - Board to match (`move-card`, as in step 2). Direct mode, ticket in an epic whose body has a « Vagues »
   section: update its node and wave cell as `run-epic` §2 says (agent mode: the
   orchestrator does it).
