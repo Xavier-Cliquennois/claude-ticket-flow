@@ -3,7 +3,7 @@
 The ticket and epic templates, the standard labels, and how `write-ticket`
 decides a ticket is too big and splits it.
 
-> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
 
 ## The size gate
 
@@ -63,6 +63,8 @@ labels are never renamed or recolored.
 | `taille:S` | Under half a human day, 1-3 files |
 | `taille:M` | One human day at most, one responsibility |
 | `sécurité` | Touches auth, another user's data, untrusted input or secrets |
+| `local` | Must run on your computer: graphics card, device, data kept out of git (only in a project that also runs in the cloud) |
+| `statut:en-cours`, `statut:a-valider`, `statut:bloque` | State of a ticket delivered from the cloud, where boards are out of reach; no such label means to do, or done once closed (only in a project that runs in the cloud) |
 
 Plus a type label (`bug`, `feature`, …; GitHub's defaults are reused) and any
 project-specific taxonomy you already have, which is kept and documented.

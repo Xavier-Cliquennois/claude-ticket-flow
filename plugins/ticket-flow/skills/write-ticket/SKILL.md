@@ -163,6 +163,18 @@ labelled ticket, unless the user asked for them: the merge comment says
 « revues sautées : diff <nature> seul ». No skip on a `sécurité` ticket whose
 diff touches code.
 
+### Label `local`: where the ticket can run
+
+Only when the project's `### Exécution` block says « cloud » or « les deux ».
+Add `local` when delivering or proving the ticket needs something a cloud
+session does not have: a graphics card, a phone or a board plugged in, data
+kept out of git, the home network, the user's signed-in browser, or anything
+that block lists. Say what in one line of « Contexte » (« Tourne sur
+l'ordinateur : <raison> »). Never add it out of caution: a slow build or a
+missing tool is not a reason. When only the last check needs the computer,
+prefer a box marked « à la main » on a cloud ticket, or split the ticket. Without
+the label, the ticket can run anywhere.
+
 ## 4. Default template (child ticket)
 
 Title: the finding or the outcome, concrete, with numbers when there are some
@@ -318,6 +330,10 @@ Rules:
   close #N (or « à valider » if a manual check remains).
 
 ## 6. Create it
+
+In a cloud session (`[ "${CLAUDE_CODE_REMOTE:-}" = true ]`), first read `cloud.md`
+in the folder of the `deliver-ticket` skill: no board command works there, and a
+ticket with an open blocker gets `statut:bloque` instead of a card.
 
 Who wrote it, who takes it, settled before creating:
 - **Créé par**: the person you are writing the ticket with, the one to ask

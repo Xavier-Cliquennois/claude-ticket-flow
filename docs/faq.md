@@ -3,7 +3,7 @@
 Common questions about ticket-flow, and what to do when something does not
 work.
 
-> Up to date as of 2026-11-10 (ticket-flow 0.11.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
 
 **Do I have to run `setup-project` in every project?**
 Once per project, and again when its way of working changes. Without it the
@@ -28,6 +28,12 @@ an epic is a parent issue or a project; the `epic` label is optional.
 Chrome was not reachable and Playwright was not available either. Open Chrome
 with the Claude in Chrome extension (`/chrome`), or enable the `playwright`
 plugin, then ask the orchestrator to re-run the check.
+
+**In the cloud, the skills are missing or the board does not move.**
+Plugins installed on your computer are not loaded in cloud sessions: add
+ticket-flow to your claude.ai account. The board cannot be reached from there,
+so look at the `statut:*` labels. See
+[running in the cloud](guides/running-in-the-cloud.md).
 
 **`gh project` commands fail.**
 The `gh` token lacks the `project` scope: `gh auth refresh -s project`.

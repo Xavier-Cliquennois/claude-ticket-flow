@@ -2,7 +2,7 @@
 
 What the ticket-flow method is, and why each of its rules exists.
 
-> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
 
 ## The idea in one paragraph
 
@@ -143,6 +143,16 @@ ticket instead of a cascade. See
 
 Merges are serialized across the whole epic, so each one lands on a branch
 that already contains the previous one.
+
+### The same method on your computer and in the cloud
+
+A cloud session has its own machine and its own clone, no access to GitHub
+Projects boards and no Chrome of yours. The method does not change, only the
+means do: a branch instead of a worktree, `statut:*` labels instead of cards,
+Playwright instead of Chrome. The skills check where they run and read the cloud
+rules only there, so a local session costs and does exactly what it did before.
+A ticket that needs your computer carries the `local` label. See
+[running in the cloud](guides/running-in-the-cloud.md).
 
 ### The browser check is never silently skipped
 

@@ -3,7 +3,7 @@
 What each piece of the `ticket-flow` plugin does, when it triggers, and what it
 produces.
 
-> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
 
 Skills trigger two ways: by their slash command (`/ticket-flow:<name>`) or when
 Claude recognises the request from the skill's description (the trigger
@@ -18,7 +18,7 @@ CLAUDE.md", a repository with no `CLAUDE.md`.
 | Step | Does | Asks first? |
 |---|---|---|
 | 1. Inspect | git status and history, remote, `gh repo view`, labels, recent issues, GitHub Projects (`gh project list`, `field-list`), Linear MCP, `CLAUDE.md` / `AGENTS.md` / copilot instructions, `.claude/` hooks and skills, CI workflows, stack and verify commands, project memory notes | no (read-only) |
-| 2. Report and ask | status table; questions on repository, remote, tracker, board column mapping, merge flow, max parallel agents, exclusive resources, your own ports and processes agents must never touch, code rules for the `### Code` block (always the no-duplication rule), project labels, and for a compiled project (Rust, C/C++) a compiler cache shared by all agent worktrees | n/a |
+| 2. Report and ask | status table; questions on repository, remote, tracker, board column mapping, merge flow, max parallel agents, exclusive resources, your own ports and processes agents must never touch, where the tickets run (computer, cloud or both, and what needs the computer), code rules for the `### Code` block (always the no-duplication rule), project labels, and for a compiled project (Rust, C/C++) a compiler cache shared by all agent worktrees | n/a |
 | 3. Create | `git init`, `gh repo create --private`, labels (idempotent, never recolors yours), board creation and linking, `.claude/scripts/move-card` installed for a board (checked with `--dry-run`), Linear label groups, and only after its own yes a shared build cache (`sccache` as `rustc-wrapper` in `~/.cargo/config.toml`, or `ccache`), never a shared `CARGO_TARGET_DIR` | yes |
 | 4. Write CLAUDE.md | inserts or updates `## Workflow` only, merges into equivalent existing sections, fixes stale pointers, shows the diff | no commit unless asked |
 | 4b. Documentation | runs `project-docs` audit, adds a `### Documentation` block | moves wait for yes |
@@ -134,9 +134,17 @@ delivery skill, that one is followed instead.
 | 7. Merge | on your « go » (or straight on if you asked end to end), per the merge flow |
 | 8. Close | ticks proven boxes, comments, then: all ticked → closes it itself (no auto-close outside the default branch); only a manual check left → stays open in « to validate », the checks listed in a comment (the only reason a merged ticket stays open); code or tests left → each point listed (what, why not now, what it would take), the rest moves to a follow-up ticket and the ticket is closed (direct mode: it does both; agent mode: it leaves the ticket open and the orchestrator does both); a security box left is said before the merge; passes revealed needs and out-of-scope findings through [the triage gate](tickets-and-labels.md#tickets-born-from-a-delivery) |
 
-Two modes: **direct** (in your session, all steps) and **agent** (a `run-epic`
+Three modes: **direct** (in your session, all steps), **agent** (a `run-epic`
 ticket agent: it stops at step 6 with READY TO MERGE, the orchestrator runs the
-review and says « merge »). The report format is the one below.
+review and says « merge ») and **thread** (a thread of a Claude Project: it runs
+the review itself, then stops with READY TO MERGE until the coordinator says
+« merge »). The report format is the one below.
+
+**In the cloud** (`CLAUDE_CODE_REMOTE=true`), it reads
+`skills/deliver-ticket/cloud.md`, which the other skills share: branch without a
+worktree, REST only, `statut:*` labels instead of the board, a PR that is never
+a draft, Playwright, a push at each green commit, and no start on a `local`
+ticket. See [running in the cloud](../guides/running-in-the-cloud.md).
 
 Without a ticket, a one- or two-line change the user asks for (no new
 behaviour, no sensitive area) is not this skill: it follows the Workflow
@@ -149,6 +157,10 @@ night on the epic", "run tickets 12, 14 and 17", "run ticket 42 in the
 background".
 
 See [Running an epic](../guides/running-an-epic.md) for the full walkthrough.
+As the coordinator of a Claude Project it follows
+`skills/run-epic/project.md` instead: one thread per ticket, same order, same
+review gate, one merge at a time, without the parts that watch a shared machine
+([details](../guides/running-in-the-cloud.md#an-epic-in-a-claude-project)).
 Key behaviours:
 
 - names the epic or asks; never picks one;

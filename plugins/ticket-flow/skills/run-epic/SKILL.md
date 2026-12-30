@@ -1,6 +1,6 @@
 ---
 name: run-epic
-description: Orchestrate an epic, or a plain list of tickets, (GitHub issues + Project board, or Linear) from one session - check every child passes the size gate, launch one background subagent per ticket in waves capped at the project's max parallel agents, refill freed slots, gate each merge on one `reviewer` agent run when the diff touches a sensitive area (security mode) or the ticket is labelled `challenger` (challenge mode), none on a docs-only diff, merge one at a time, tick boxes, triage what deliveries reveal (few new tickets, epic scope held), report progress. Use when the user says "lance l'épic N", "attaque l'épic", "fais tourner la vague", "nuit autonome sur l'épic", "lance les tickets 12, 14 et 17", "fais tourner ces tickets", "lance le ticket 42 en fond".
+description: Orchestrate an epic, or a plain list of tickets, (GitHub issues + Project board, or Linear) from one session - check every child passes the size gate, launch one background subagent per ticket in waves capped at the project's max parallel agents, refill freed slots, gate each merge on one `reviewer` agent run when the diff touches a sensitive area (security mode) or the ticket is labelled `challenger` (challenge mode), none on a docs-only diff, merge one at a time, tick boxes, triage what deliveries reveal (few new tickets, epic scope held), report progress. As the coordinator of a Claude Project, starts one thread per ticket instead. Use when the user says "lance l'épic N", "attaque l'épic", "fais tourner la vague", "nuit autonome sur l'épic", "lance les tickets 12, 14 et 17", "fais tourner ces tickets", "lance le ticket 42 en fond".
 ---
 
 # run-epic
@@ -16,6 +16,21 @@ between two merges, in a file no running agent owns: short branch, verify
 commands, a commit message that says why, merge by the project's flow. Do not
 offer a ticket for it, nor a CLAUDE.md exception. Anything larger goes through
 `write-ticket`.
+
+**Where you run** decides how the tickets are launched. Check it first:
+- You are the coordinator of a Claude Project (you can start threads in it) →
+  read [project.md](project.md) in this skill's folder: one thread per ticket.
+  It says which parts of this file still apply.
+- Else `[ "${CLAUDE_CODE_REMOTE:-}" = true ]` → a single cloud session: read
+  `cloud.md` in the folder of the `deliver-ticket` skill, its last section
+  included. This file applies with those changes.
+- Else → the user's computer: this file as it is, read neither. A ticket with a
+  `statut:en-cours` label and no worktree here is being delivered in the
+  cloud: leave it out of the plan and say so. When the `### Exécution` block
+  says « les deux », each board move of step 2 also sets the `statut:*` label
+  (table in `cloud.md` of `deliver-ticket`), and the pre-flight moves the cards
+  that cloud deliveries left behind (« carte à déplacer » in a closing comment:
+  the state comes from the ticket itself, never from that text).
 
 ## 0. Read the frame
 

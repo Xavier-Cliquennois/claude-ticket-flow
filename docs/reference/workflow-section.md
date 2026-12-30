@@ -3,10 +3,10 @@
 The per-project settings every ticket-flow skill reads, field by field, with
 examples.
 
-> Up to date as of 2026-12-22 (ticket-flow 0.20.0).
+> Up to date as of 2026-12-30 (ticket-flow 0.21.0).
 
 `setup-project` writes this section; you can also edit it by hand. Its first
-line under the heading is a template marker, `<!-- ticket-flow workflow: 9 -->`:
+line under the heading is a template marker, `<!-- ticket-flow workflow: 10 -->`:
 the update band offers to run `setup-project` when a project's marker is
 missing or lower than the plugin's (see
 [skills.md](skills.md#update-band)). The number only moves when the template
@@ -21,6 +21,7 @@ language. Fields that do not apply are left out, never left as placeholders.
 | Tracker: GitHub issues of `owner/repo`, or Linear team / project | all | GitHub issues of the current repository |
 | Board: GitHub Project `owner #n`, and its status options mapped to *to do*, *in progress*, *to validate*, *blocked*, *done*; extra fields to fill (e.g. Phase); the `move-card` command that moves a card | write-ticket, deliver-ticket, run-epic | no board |
 | Mandatory labels beyond the standard ones | write-ticket | standard set only |
+| Execution: computer, cloud or both; what gets the `local` label; threads at once in a Claude Project; whether a merge from the cloud waits for your agreement; what a fresh machine needs | all | computer; in a cloud session: 3 threads, each merge asked |
 | Worktree and branch convention | deliver-ticket, run-epic (agent prompt) | `../<repo>-<N>`, branch from the ticket |
 | Verify commands, in order | deliver-ticket, run-epic, write-ticket ("done when") | inferred from `package.json` / `pyproject.toml` |
 | Browser check rule | deliver-ticket, run-epic | Chrome, then Playwright, else NOT DONE |
@@ -63,6 +64,15 @@ absent) and turns on its economy mode while another run is live.
   (nothing else), `taille:S|M` (no L: split).
 - An epic carries the `epic` label; its children are sub-issues; blockers are
   "blocked by" links, not prose.
+
+### Execution
+- Mode: both. A cloud session is recognised by `CLAUDE_CODE_REMOTE=true` and
+  follows `cloud.md` of the `deliver-ticket` skill.
+- Label `local`, done on the computer: anything that needs the label printer.
+- In a Claude Project: one thread per ticket, **3 threads at once at most**.
+- Merging from the cloud: only after my agreement on the PR.
+- Fresh machine: `npm ci`. Variables to set in the cloud environment (names
+  only): `STRIPE_TEST_KEY`.
 
 ### Environment
 - Setup: `mise trust && mise install && mise run setup`.
